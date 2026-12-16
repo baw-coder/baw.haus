@@ -271,6 +271,8 @@ a:hover { text-decoration-color: currentColor; }
 /* ---------- Work ---------- */
 
 .section-head { margin-bottom: var(--space-s); }
+.work-group { font: var(--caption); opacity: 0.7; margin: var(--space-s) 0 calc(var(--space) / 2); }
+.work-group:first-child { margin-top: 0; }
 #work, #about, #contact { scroll-margin-top: 24px; }
 
 /* ---------- Work: project entries ----------
@@ -300,7 +302,8 @@ a:hover { text-decoration-color: currentColor; }
 .project.is-open {
   grid-template-areas:
     "image   text"
-    "gallery gallery";
+    "gallery text";
+  grid-template-rows: auto 1fr;
   cursor: auto;
 }
 
@@ -314,12 +317,12 @@ a:hover { text-decoration-color: currentColor; }
 }
 .project.is-open .project-image {
   height: auto;
-  width: min(100%, calc(var(--media-max-height) * (var(--ratio, 16 / 9))));
-  aspect-ratio: var(--ratio, 16 / 9);
+  width: 100%;
+  aspect-ratio: 16 / 9;
 }
 .project.is-open .project-image img {
-  object-fit: contain;
-  object-position: left top;
+  object-fit: cover;
+  object-position: center;
 }
 
 /* Pointing at a closed entry brightens its picture; clicking opens it.
@@ -431,31 +434,27 @@ a:hover { text-decoration-color: currentColor; }
 .g-row {
   display: flex;
   gap: var(--space);
+  flex-wrap: wrap;
+  row-gap: 0.6em;
   align-items: flex-start;
-  max-width: var(--wide);
 }
-.g-row:has(> .note) { max-width: 100%; }
 /* Each picture starts at the tallest it may be and they all shrink together
    until the row fits, which keeps their heights equal. */
 .tile {
   position: relative;
-  flex: 0 1 auto;
-  width: calc(var(--media-max-height) * (var(--r, 1.5)));
+  flex: 1 1 0;
   min-width: 0;
-  aspect-ratio: var(--r, 1.5);
+  aspect-ratio: 16 / 9;
   overflow: hidden;
 }
 @media (hover: hover) {
   .tile:hover .credit { opacity: 1; }
 }
 .tile a { display: block; width: 100%; height: 100%; cursor: zoom-in; }
-.tile img { width: 100%; height: 100%; object-fit: contain; object-position: left top; }
+.tile img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
 /* The narrow column, plus what separates it from the pictures */
 .note {
-  flex: 0 0 calc((100% - var(--gap)) / 3 + var(--gap) - var(--space));
-  align-self: flex-end;
-  margin-left: auto;
-  padding: 0 0 0 calc(var(--gap) - var(--space));
+  flex: 1 1 100%;
   font: var(--caption);
 }
 
@@ -542,8 +541,7 @@ a:hover { text-decoration-color: currentColor; }
   }
   .project-gallery { margin-top: 0; }
   .g-row { flex-wrap: wrap; max-width: 100%; }
-  .tile { flex: 1 1 calc(50% - var(--space) / 2); width: auto; max-height: var(--media-max-height); }
-  .note { flex: 1 1 100%; margin-left: 0; padding: 0; }
+  .tile { flex: 1 1 calc(50% - var(--space) / 2); }
 }
 
 /* ---------- Lightbox (full-size images) ---------- */

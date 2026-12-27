@@ -16,6 +16,7 @@ public/img/<project>/ Images, one folder per project
 public/cv/            CV PDF (add blake-austin-walter-cv.pdf here)
 public/img/ui/share.jpg  The picture shown when the link is shared (LinkedIn, Slack, iMessage)
 public/robots.txt     Blocks AI crawlers
+public/spotlight/     The spotlight page (3D objects and the walk through paintings), on its own: one HTML file, three.js and its images
 ```
 
 ## Editing the page

@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>bawhaus: spotlight</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+  @font-face { font-family: Jost; font-weight: 400; src: url(data:font/woff2;base64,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) format("woff2"); }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  canvas { display: block; }
+  #label {
+    position: fixed; padding: 4px 8px; background: #fff; color: #000;
+    font: 14px/1.2 Jost, sans-serif;
+    pointer-events: none; transform: translate(-50%, 0); opacity: 0; transition: opacity .15s; white-space: nowrap;
+  }
+  #back {
+    position: fixed; right: 24px; bottom: 20px; color: #777; text-decoration: none;
+    font: 14px/1 Jost, sans-serif;
+  }
+  #back:hover { color: #fff; }
+  /* Atlas */
+  #atlas { position: fixed; inset: 0; color: #fff; font: 400 16px/1.35 Jost, sans-serif; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .6s, visibility .6s; }
+  .in-atlas #atlas { opacity: 1; visibility: visible; }
+  .in-atlas #label, .in-atlas #back { display: none; }
+  .in-atlas { cursor: default; touch-action: none; }
+  #caption { transition: opacity 1.2s; } #caption { position: absolute; margin: 0; text-shadow: 0 0 12px #000, 0 0 4px #000; }
+  #caption { left: 24px; bottom: 20px; }
+  #caption span { display: block; color: #ddd; }
+  #leave { position: absolute; left: 24px; top: 20px; padding: 0; border: 0; background: none; color: #fff; font: 400 20px/1 Jost, sans-serif; cursor: pointer; pointer-events: auto; text-shadow: 0 0 8px #000; }
+  #hint { position: absolute; right: 24px; top: 20px; color: #bbb; transition: opacity .6s; }
+</style>
+<script type="importmap">
+  { "imports": { "three": "./three.module.min.js" } }
+</script>
+</head>
+<body>
+<div id="label"></div>
+<a id="back" href="/">portfolio</a>
+<section id="atlas" aria-label="Atlas of paintings">
+  <button id="leave">bawhaus</button>
+  <p id="hint" style="margin:0">scroll or W to walk, move to look</p>
+  <p id="caption" aria-live="polite"></p>
+</section>
+
+<script type="module">
+import * as THREE from 'three';
+
+// 3D and interactive work only. Each object is a project image turned into 3D by its depth map, and links to that project.
+// kind: 'relief' = solid surface, 'points' = point cloud. width and depth are in scene units.
+const WORKS = [
+  { key: 'set',   label: 'A Network of Lines', href: '/#a-network-of-lines', kind: 'points', width: 6.0, depth: 2.6, pos: [-6.4,  3.1, 0] },
+  { key: 'hay',   label: 'Paintings inside paintings', href: '#atlas',              kind: 'points', width: 5.4, depth: 1.3, pos: [ 6.4,  3.1, 0] },
+  { key: 'model', label: 'Museum of Museums',  href: '/#museum-of-museums',  kind: 'relief', width: 5.4, depth: 1.2, cut: 1, pos: [-6.4, -3.1, 0] },
+  { key: 'form',  label: 'EPCOT',              href: '/#epcot',              kind: 'relief', width: 3.8, depth: 1.8, cut: 0.08, pos: [ 6.3, -3.1, 0] },
+];
+const ASSETS = {
+  "set": {
+    "color": "img/set-color.webp",
+    "depth": "img/set-depth.png"
+  },
+  "model": {
+    "color": "img/model-color.webp",
+    "depth": "img/model-depth.png"
+  },
+  "form": {
+    "color": "img/form-color.webp",
+    "depth": "img/form-depth.png"
+  },
+  "hay": {
+    "color": "img/hay-color.webp",
+    "depth": "img/hay-depth.png",
+    "back": "img/hay-back.webp",
+    "backDepth": "img/hay-backdepth.png"
+  },
+  "ophelia": {
+    "color": "img/ophelia-color.webp",
+    "depth": "img/ophelia-depth.png",
+    "back": "img/ophelia-back.webp",
+    "backDepth": "img/ophelia-backdepth.png"
+  },
+  "dame": {
+    "color": "img/dame-color.webp",
+    "depth": "img/dame-depth.png",
+    "back": "img/dame-back.webp",
+    "backDepth": "img/dame-backdepth.png"
+  }
+};
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(2); // always draw at 2x, so edges stay smooth on ordinary screens too
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.setClearColor(0x000000);
+document.body.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 100);
+const EYE_Z = 18, NAME_Z = 6, WALL_Z = -2.5, NAME_WIDTH = 3.45;
+camera.position.set(0, 0, EYE_Z);
+
+// The pool of light, measured from the original site: a true circle on the wall,
+// white in the middle and fading in a straight line to black at the edge.
+const pool = { center: { value: new THREE.Vector2() }, radius: { value: 1 }, onObjects: { value: 1 } };
+function pooled(material, radius = pool.onObjects) {
+  material.onBeforeCompile = sh => {
+    sh.uniforms.poolCenter = pool.center; sh.uniforms.poolRadius = radius;
+    const chunk = THREE.ShaderChunk.lights_pars_begin
+      .replace('float spotAttenuation = getSpotAttenuation( spotLight.coneCos, spotLight.penumbraCos, angleCos );',
+               'float spotAttenuation = poolLight( spotLight.position, geometryPosition, light.direction );');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <lights_pars_begin>', POOL_GLSL + chunk);
+  };
+  return material;
+}
+const POOL_GLSL = `
+      uniform vec2 poolCenter; uniform float poolRadius;
+      float poolLight(vec3 lampPos, vec3 p, vec3 dir) {
+        vec3 ray = p - lampPos;
+        vec2 onWall = lampPos.xy + ray.xy * (WALL_VIEW_Z - lampPos.z) / min(ray.z, -0.001);
+        float v = clamp(1.0 - distance(onWall, poolCenter) / poolRadius, 0.0, 1.0);
+        float lin = v <= 0.04045 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4);
+        return lin / max(dir.z, 0.3);
+      }`.replace('WALL_VIEW_Z', (WALL_Z - EYE_Z).toFixed(3));
+
+// Backdrop: catches the pool of light, like the old page.
+const backdrop = new THREE.Mesh(
+  new THREE.PlaneGeometry(80, 50),
+  pooled(new THREE.MeshLambertMaterial({ color: 0xffffff, dithering: true }), pool.radius)
+);
+backdrop.position.z = -2.5;
+backdrop.receiveShadow = true;
+scene.add(backdrop);
+
+// The spotlight. No other light, so anything outside the beam stays black.
+const spot = new THREE.SpotLight(0xffffff, Math.PI, 0, 0.36, 1, 0);
+spot.castShadow = true;
+spot.shadow.mapSize.set(4096, 4096);
+spot.shadow.radius = 2.5;
+spot.shadow.bias = -0.0005;
+spot.shadow.camera.near = 1; spot.shadow.camera.far = 40;
+scene.add(spot, spot.target);
+
+
+// The name sits in the scene, between the lamp and the wall, so it casts a shadow.
+// Its letters are Jost Regular outlines (x offset, path), so they are real geometry, not a picture of text.
+const GLYPHS = [[0,"M150 780H70V0H150V80Q172 42 207 19Q250 -10 307 -10Q370 -10 421.5 19.0Q473 48 504.0 102.0Q535 156 535 230Q535 305 504.0 358.5Q473 412 421.5 441.0Q370 470 307 470Q250 470 207 441Q172 418 150 381ZM454 230Q454 177 432.5 140.0Q411 103 375.5 84.0Q340 65 297 65Q262 65 228.0 84.0Q194 103 172.0 140.0Q150 177 150.0 230.0Q150 283 172.0 320.0Q194 357 228.0 376.0Q262 395 297 395Q340 395 375.5 376.0Q411 357 432.5 320.0Q454 283 454 230Z"],[570,"M99 354Q110 362 129.0 373.0Q148 384 175.5 392.0Q203 400 237 400Q258 400 277.0 396.0Q296 392 310.5 383.0Q325 374 333.0 358.5Q341 343 341 319V253Q322 265 294 275Q260 286 210 286Q125 286 77.5 245.5Q30 205 30 138Q30 91 52.0 58.0Q74 25 110.5 7.5Q147 -10 189 -10Q227 -10 265.5 4.0Q304 18 331 47Q336 53 341 61V0H421V330Q421 375 398.5 406.0Q376 437 335.5 453.5Q295 470 241 470Q177 470 131.5 451.0Q86 432 60 413ZM111 142Q111 167 123.0 185.0Q135 203 159.5 213.0Q184 223 223 223Q265 223 302 213Q322 207 341 197V180Q341 144 323.5 116.5Q306 89 276.5 74.0Q247 59 210 59Q181 59 158.5 68.5Q136 78 123.5 97.0Q111 116 111 142Z"],[1046,"M5 460 205 -35 336 300 475 -35 675 460H585L469 159L335 495L210 161L95 460Z"],[1726,"M155 780H75V0H155V280Q155 313 169.5 339.0Q184 365 210.5 380.0Q237 395 272 395Q321 395 345.5 366.0Q370 337 370 280V0H450V290Q450 350 430.5 390.0Q411 430 375.5 450.0Q340 470 292.0 470.0Q244 470 208 445Q175 423 155 387Z"],[2251,"M99 354Q110 362 129.0 373.0Q148 384 175.5 392.0Q203 400 237 400Q258 400 277.0 396.0Q296 392 310.5 383.0Q325 374 333.0 358.5Q341 343 341 319V253Q322 265 294 275Q260 286 210 286Q125 286 77.5 245.5Q30 205 30 138Q30 91 52.0 58.0Q74 25 110.5 7.5Q147 -10 189 -10Q227 -10 265.5 4.0Q304 18 331 47Q336 53 341 61V0H421V330Q421 375 398.5 406.0Q376 437 335.5 453.5Q295 470 241 470Q177 470 131.5 451.0Q86 432 60 413ZM111 142Q111 167 123.0 185.0Q135 203 159.5 213.0Q184 223 223 223Q265 223 302 213Q322 207 341 197V180Q341 144 323.5 116.5Q306 89 276.5 74.0Q247 59 210 59Q181 59 158.5 68.5Q136 78 123.5 97.0Q111 116 111 142Z"],[2732,"M155 180V460H75V170Q75 88 118.0 39.0Q161 -10 233 -10Q279 -10 313.0 10.5Q347 31 370 72V0H450V460H370V180Q370 146 355.5 120.0Q341 94 314.5 79.5Q288 65 253 65Q205 65 180.0 95.0Q155 125 155 180Z"],[3257,"M94 141 31 102Q44 75 69.5 49.0Q95 23 132.0 6.5Q169 -10 215 -10Q286 -10 329.5 30.0Q373 70 373 130Q373 171 353.5 197.0Q334 223 301.0 241.5Q268 260 228 276Q204 286 182.0 297.0Q160 308 146.0 322.0Q132 336 132 354Q132 377 150.0 388.0Q168 399 193 399Q229 399 257.5 382.0Q286 365 305 339L369 380Q355 406 330.0 426.0Q305 446 272.5 458.0Q240 470 203 470Q166 470 131.5 457.0Q97 444 75.5 417.0Q54 390 54 349Q54 309 74.5 282.5Q95 256 125.5 239.5Q156 223 186 211Q213 201 237.0 189.5Q261 178 276.5 161.5Q292 145 292 121Q292 94 272.5 78.5Q253 63 219 63Q191 63 167.5 73.5Q144 84 126.0 102.0Q108 120 94 141Z"]];
+const pivot = new THREE.Vector3(0, 0, NAME_Z);
+{
+  const shapes = [];
+  for (const [dx, d] of GLYPHS) {
+    const p = new THREE.ShapePath(); let x = 0, y = 0;
+    for (const [, c, args] of d.matchAll(/([MLHVQZ])([^MLHVQZ]*)/g)) {
+      const n = (args.match(/-?[\d.]+/g) || []).map(Number);
+      if (c === 'M') { [x, y] = n; p.moveTo(x + dx, y); for (let i = 2; i < n.length; i += 2) { x = n[i]; y = n[i + 1]; p.lineTo(x + dx, y); } }
+      if (c === 'L') for (let i = 0; i < n.length; i += 2) { x = n[i]; y = n[i + 1]; p.lineTo(x + dx, y); }
+      if (c === 'H') { x = n[0]; p.lineTo(x + dx, y); }
+      if (c === 'V') { y = n[0]; p.lineTo(x + dx, y); }
+      if (c === 'Q') for (let i = 0; i < n.length; i += 4) { x = n[i + 2]; y = n[i + 3]; p.quadraticCurveTo(n[i] + dx, n[i + 1], x + dx, y); }
+    }
+    shapes.push(...p.toShapes(true));
+  }
+  const geo = new THREE.ShapeGeometry(shapes, 16);
+  geo.computeBoundingBox();
+  const b = geo.boundingBox, k = NAME_WIDTH / (b.max.x - b.min.x);
+  geo.translate(-(b.min.x + b.max.x) / 2, -460 / 2, 0); // centered on the lowercase height
+  geo.scale(k, k, 1);
+  const name = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide }));
+  name.position.copy(pivot);
+  name.castShadow = true;
+  scene.add(name);
+}
+
+// Turn an image and its depth map into geometry: one vertex every few pixels, pushed
+// toward the viewer by its depth. Triangles that would stretch across a depth jump are left out.
+const lampView = { value: new THREE.Vector3() };
+async function pixels(src) {
+  const im = new Image(); im.src = src; await im.decode();
+  const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+  const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0);
+  return { im, w: c.width, h: c.height, data: x.getImageData(0, 0, c.width, c.height).data };
+}
+async function build(w) {
+  const [color, depth] = await Promise.all([pixels(ASSETS[w.key].color), pixels(ASSETS[w.key].depth)]);
+  const { w: W, h: H } = color, height = w.width * H / W;
+  w.drop = height / 2 + 0.15; // the label sits just under the object
+  const grid = (cols) => {
+    const rows = Math.round(cols * H / W), n = cols * rows;
+    const pos = new Float32Array(n * 3), uv = new Float32Array(n * 2), nor = new Float32Array(n * 3), d = new Float32Array(n), on = new Uint8Array(n);
+    for (let j = 0, i = 0; j < rows; j++) for (let k = 0; k < cols; k++, i++) {
+      const u = k / (cols - 1), v = j / (rows - 1), px = (Math.round(v * (H - 1)) * W + Math.round(u * (W - 1))) * 4;
+      d[i] = depth.data[(Math.round(v * (depth.h - 1)) * depth.w + Math.round(u * (depth.w - 1))) * 4] / 255; on[i] = color.data[px + 3] > 110;
+      pos.set([(u - 0.5) * w.width, (0.5 - v) * height, (d[i] - 0.5) * w.depth], i * 3);
+      uv.set([u, 1 - v], i * 2); nor[i * 3 + 2] = 1;
+    }
+    const idx = [];
+    for (let j = 0; j < rows - 1; j++) for (let k = 0; k < cols - 1; k++) {
+      const a = j * cols + k, q = [a, a + 1, a + cols, a + cols + 1];
+      if (!q.every(i => on[i])) continue;
+      const z = q.map(i => d[i]);
+      if (Math.max(...z) - Math.min(...z) > (w.cut || 1)) continue;
+      idx.push(q[0], q[2], q[1], q[1], q[2], q[3]);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); // flat: the picture already holds its own shading
+    return { g, idx, cell: w.width / cols };
+  };
+  const map = new THREE.Texture(color.im); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8; map.needsUpdate = true;
+  const group = new THREE.Group();
+  const solid = grid(w.kind === 'points' ? 160 : 300); solid.g.setIndex(solid.idx);
+  if (w.kind === 'relief') {
+    const m = new THREE.Mesh(solid.g, pooled(new THREE.MeshLambertMaterial({ map, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide })));
+    m.material.color.setScalar(1.5); m.castShadow = true;
+    group.add(m);
+  } else {
+    // The points are drawn; an unseen solid copy behind them casts the shadow.
+    const caster = new THREE.Mesh(solid.g, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide }));
+    caster.castShadow = true; group.add(caster);
+    const cloud = grid(640);
+    group.add(new THREE.Points(cloud.g, new THREE.ShaderMaterial({
+      uniforms: { map: { value: map }, poolCenter: pool.center, poolRadius: pool.onObjects, lampView, gain: { value: w.key === 'set' ? 1.8 : 0.9 }, cell: { value: cloud.cell }, px: pointScale },
+      vertexShader: `varying vec2 vUv; varying vec3 vView; uniform float cell, px;
+        void main() { vUv = uv; vec4 p = modelViewMatrix * vec4(position, 1.0); vView = p.xyz;
+          gl_Position = projectionMatrix * p; gl_PointSize = max(1.0, cell * 1.7 * px * length(modelMatrix[1].xyz) / -p.z); }`,
+      fragmentShader: `varying vec2 vUv; varying vec3 vView; uniform sampler2D map; uniform vec3 lampView; uniform float gain;
+        ${POOL_GLSL}
+        void main() { if (length(gl_PointCoord - 0.5) > 0.5) discard;
+          gl_FragColor = vec4(texture2D(map, vUv).rgb * (1.0 + gain) * poolLight(lampView, vView, vec3(0.0, 0.0, 1.0)), 1.0);
+          #include <colorspace_fragment>
+        }`,
+    })));
+  }
+  return group;
+}
+
+const pointScale = { value: 1 };
+const objects = WORKS.map(w => {
+  const o = new THREE.Group();
+  o.userData = w; w.drop = 1.5;
+  scene.add(o);
+  build(w).then(g => o.add(g));
+  return o;
+});
+function layout() {
+  const k = Math.min(1, camera.aspect / 1.6); // keep everything on screen in narrower windows
+  objects.forEach(o => { const [x, y, z] = o.userData.pos; o.position.set(x * k, y, z); o.scale.setScalar(Math.max(0.5, k)); });
+  pointScale.value = innerHeight * renderer.getPixelRatio() / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+}
+layout();
+
+// The pointer holds the back end of the lamp. The lamp swivels on the name,
+// so moving the pointer right swings the beam left, like a real spotlight.
+// Dead center, the lamp sits at the viewer's eye, so the name covers its own shadow exactly
+// and the pool is at its tightest. Moving out, the lamp comes closer: pool and shadow both grow.
+const NAME_ON_WALL = NAME_WIDTH * (EYE_Z - WALL_Z) / (EYE_Z - NAME_Z);
+const aim = new THREE.Vector2(), aimGoal = new THREE.Vector2(), lamp = new THREE.Vector3();
+let lastMove = -1e9, pointerOn = false;
+const slow = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.35 : 1;
+
+function wander(t) {
+  const s = t * 0.18 * slow;
+  return new THREE.Vector2(Math.sin(s * 1.3) * 0.6 + Math.sin(s * 0.7) * 0.2, Math.sin(s * 0.9 + 1) * 0.6 + Math.cos(s * 1.7) * 0.15);
+}
+// Where the beam's center crosses a given depth.
+const beamAt = z => pivot.clone().add(pivot.clone().sub(lamp).multiplyScalar((NAME_Z - z) / (lamp.z - NAME_Z)));
+
+let dim = 1; // closes the beam on the way into the atlas
+function placeLamp() {
+  const halfH = (EYE_Z - WALL_Z) * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  const wall = new THREE.Vector3(-aim.x * halfH * camera.aspect * 1.1, -aim.y * halfH * 1.1, WALL_Z);
+  const d = Math.hypot(wall.x, wall.y);
+  const radius = 0.603 * NAME_ON_WALL + 0.224 * d;
+  const shadowScale = (1 + 0.717 * d / NAME_ON_WALL) * (EYE_Z - WALL_Z) / (EYE_Z - NAME_Z);
+  const z = (NAME_Z * shadowScale - WALL_Z) / (shadowScale - 1);
+  const back = -(z - NAME_Z) / (NAME_Z - WALL_Z);
+  lamp.set(wall.x * back, wall.y * back, z);
+
+  pool.center.value.set(wall.x, wall.y);
+  pool.radius.value = Math.max(radius * dim, 0.001);
+  pool.onObjects.value = Math.max(radius * 1.2 * dim, 0.001); // objects catch a little more light than the wall behind them
+  spot.position.copy(lamp);
+  lampView.value.copy(lamp).sub(camera.position);
+  spot.target.position.copy(wall);
+  spot.target.updateMatrixWorld();
+  // Wide enough for the shadow to cover the whole pool.
+  const axis = wall.clone().sub(lamp), edge = new THREE.Vector3();
+  let widest = 0;
+  for (let i = 0; i < 12; i++) {
+    const a = i / 6 * Math.PI;
+    edge.set(wall.x + Math.cos(a) * radius, wall.y + Math.sin(a) * radius, WALL_Z).sub(lamp);
+    widest = Math.max(widest, axis.angleTo(edge));
+  }
+  spot.angle = Math.min(widest * 1.05, 1.4);
+}
+
+function setPointer(e) {
+  if (atlas.on) return;
+  aimGoal.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  lastMove = performance.now(); pointerOn = true;
+}
+addEventListener('pointermove', setPointer);
+
+const label = document.getElementById('label');
+let lit = null, litOnPress = null;
+
+// The object nearest the middle of the beam. The pointer is on the opposite side, so the light does the choosing.
+function findLit() {
+  let best = null, bestD = 2.4;
+  for (const o of objects) {
+    const d = o.position.distanceTo(beamAt(o.position.z));
+    if (d < bestD) { best = o; bestD = d; }
+  }
+  return best;
+}
+
+// Click anywhere to open whatever is lit.
+addEventListener('pointerdown', e => { litOnPress = lit; setPointer(e); });
+addEventListener('click', e => { if (!atlas.on && litOnPress && !e.target.closest('a, button')) location.href = litOnPress.userData.href; });
+
+function frame(t) {
+  const now = performance.now();
+  const idle = now - lastMove > 2500;
+  const drifting = !pointerOn || idle;
+  aim.lerp(drifting ? wander(t / 1000) : aimGoal, drifting ? 0.02 : 0.15);
+  placeLamp();
+
+  // Reliefs only have a front, so they sway instead of spinning.
+  objects.forEach((o, i) => { o.rotation.y = Math.sin(t / 1000 * 0.5 * slow + i * 1.3) * 0.38; o.rotation.x = Math.sin(t / 1000 * 0.35 * slow + i) * 0.1; });
+
+  lit = findLit();
+  document.body.style.cursor = lit ? 'pointer' : 'default';
+  if (lit) {
+    const p = lit.position.clone(); p.y -= lit.userData.drop * lit.scale.y; p.project(camera);
+    label.textContent = lit.userData.label;
+    label.style.left = ((p.x + 1) / 2 * innerWidth) + 'px';
+    label.style.top = ((1 - p.y) / 2 * innerHeight) + 'px';
+    label.style.opacity = 1;
+  } else label.style.opacity = 0;
+
+  renderer.render(scene, camera);
+}
+
+// ---------------------------------------------------------------------------
+// The atlas: paintings inside the gaps of other paintings.
+//
+// Each painting is a cloud of points set back along the painter's sightlines, so from one spot
+// (its station, the origin) it is exactly the painting, and from anywhere else it is a place.
+// A gate is a gap in a painting. Another whole painting stands in it, at a smaller scale. As you
+// walk toward it the points in the way part, and when you reach its station it is the world.
+// Its gates hold further paintings. The last one here holds the first, so there is no end.
+//
+// gate.at: where the gap is, [left-right, top-bottom], 0 to 1. gate.z: how far in. gate.scale: size of what's inside.
+const PAINTINGS = {
+  hay:     { title: 'The Hay Wain', by: 'John Constable, 1821', gate: { to: 'ophelia', at: [0.365, 0.585], z: 15.5, scale: 0.20 },
+             shade: 0x15160f, water: [[.15,.80],[.26,.71],[.45,.69],[.64,.69],[.66,.73],[.82,.77],[1,.82],[1,.94],[.55,.94],[.3,.90],[.15,.86]] },
+  ophelia: { title: 'Ophelia', by: 'John Everett Millais, 1851–52', gate: { to: 'dame', at: [0.665, 0.44], z: 18, scale: 0.20 },
+             shade: 0x0e160a, water: [[.2,.52],[.75,.58],[1,.64],[1,.98],[.75,.86],[.45,.78],[.2,.78]] },
+  dame:    { title: 'La Belle Dame sans Merci', by: 'Frank Dicksee, c. 1901', gate: { to: 'hay', at: [0.33, 0.37], z: 9.5, scale: 0.24 }, shade: 0x1c140c, water: [] },
+};
+const START = 'hay', NEAR = 4, FAR = 40, HALF = 0.5; // HALF: half the painting's height at one unit away
+const $ = id => document.getElementById(id);
+const atlasScene = new THREE.Scene();
+const eye = new THREE.PerspectiveCamera(50, 1, 0.02, 900);
+const loaded = {};
+
+function inside(poly, x, y) {
+  let r = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++)
+    if ((poly[i][1] > y) !== (poly[j][1] > y) && x < (poly[j][0] - poly[i][0]) * (y - poly[i][1]) / (poly[j][1] - poly[i][1]) + poly[i][0]) r = !r;
+  return r;
+}
+const zOf = d => 1 / (1 / FAR + d * (1 / NEAR - 1 / FAR));
+
+function load(key) {
+  return loaded[key] ??= (async () => {
+    const P = PAINTINGS[key], A = ASSETS[key];
+    // 'back' is a guess at what each figure hides, so stepping aside finds more painting, not a hole.
+    const [color, depth, back, backDepth] = await Promise.all([A.color, A.depth, A.back, A.backDepth].map(pixels));
+    const aspect = color.w / color.h, cols = Math.min(innerWidth, innerHeight) < 600 ? 520 : 1000, rows = Math.round(cols / aspect);
+    const at = (u, v) => depth.data[(Math.min(depth.h - 1, Math.floor(v * depth.h)) * depth.w + Math.min(depth.w - 1, Math.floor(u * depth.w))) * 4] / 255;
+    let n = 0; const pos = new Float32Array(cols * rows * 6), info = new Float32Array(cols * rows * 8);
+    const add = (u, v, d, layer, stretch, wet) => { pos.set([u, v, d], n * 3); info.set([layer, stretch, wet, Math.random()], n * 4); n++; };
+    for (let j = 0; j < rows; j++) for (let k = 0; k < cols; k++) {
+      // Scattered a little off the grid, and in depth by less than the depth map can measure, so no rows or rings show.
+      const u = (k + 0.5 + (Math.random() - 0.5) * 0.7) / cols, v = (j + 0.5 + (Math.random() - 0.5) * 0.7) / rows, haze = () => (Math.random() - 0.5) * 1.3 / 255;
+      if (color.data[(Math.floor(v * color.h) * color.w + Math.floor(u * color.w)) * 4 + 3] < 200) continue;
+      const d = Math.max(0, at(u, v) + haze()), up = at(u, Math.max(0, v - 1.5 / rows)), dn = at(u, Math.min(1, v + 1.5 / rows)), z = zOf(d);
+      // On ground seen edge-on, rows of points are far apart: note by how much, so they can grow to close up.
+      const stretch = Math.abs(up - dn) > 0.05 ? 1 : Math.min(6, Math.max(1, Math.abs(zOf(up) - zOf(dn)) / 3 / (2 * HALF * z / rows)));
+      add(u, v, d, 0, stretch, inside(P.water, u, v) ? 1 : 0);
+      const b = (Math.floor(v * back.h) * back.w + Math.floor(u * back.w)) * 4;
+      if (back.data[b + 3] > 200) add(u, v, Math.max(0, backDepth.data[b] / 255 + haze()), 1, 2.0, 0);
+    }
+    // Shuffled, so that drawing only the first part of the list is an even, thinner version of the whole.
+    for (let i = n - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      for (let c = 0; c < 3; c++) { const t = pos[i * 3 + c]; pos[i * 3 + c] = pos[j * 3 + c]; pos[j * 3 + c] = t; }
+      for (let c = 0; c < 4; c++) { const t = info[i * 4 + c]; info[i * 4 + c] = info[j * 4 + c]; info[j * 4 + c] = t; }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos.slice(0, n * 3), 3));
+    g.setAttribute('info', new THREE.BufferAttribute(info.slice(0, n * 4), 4));
+    const tex = (im, mip) => { const t = new THREE.Texture(im); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = mip; if (!mip) t.minFilter = THREE.LinearFilter; t.needsUpdate = true; renderer.initTexture(t); return t; };
+    loaded[key].data = { g, n, aspect, grid: new THREE.Vector2(cols, rows), map: tex(color.im, true), backMap: tex(back.im, false) };
+  })();
+}
+
+const VERT = `
+  uniform vec2 grid; uniform float aspect, px, time, thin, cap, show, open, own, moved, hasGate; uniform vec3 eyeL, gateAt; uniform vec2 gateR, gateHalf; uniform mat4 toGate;
+  attribute vec4 info; varying vec2 vUv; varying float vLayer, vStretch, vFade;
+  void main() {
+    vUv = position.xy; vLayer = info.x; vFade = 1.0;
+    float z = 1.0 / mix(${(1 / FAR).toFixed(5)}, ${(1 / NEAR).toFixed(5)}, position.z), h = info.w;
+    vec3 P = vec3((position.x - 0.5) * ${(2 * HALF).toFixed(1)} * aspect * z, (0.5 - position.y) * ${(2 * HALF).toFixed(1)} * z, -z);
+
+    // Frayed edges, so a painting ends in scattered points and not in a straight cut.
+    vec2 e = min(position.xy, 1.0 - position.xy) * vec2(aspect, 1.0);
+    float edge = min(e.x, e.y);
+    bool gone = edge < 0.035 * h * h * 1.6 || h > show;
+
+    if (hasGate > 0.5) {
+      // Whatever stands inside the gate owns that space.
+      vec3 c = (toGate * vec4(P, 1.0)).xyz;
+      if (h < own * 1.001 && c.z < -0.2 && c.z > -42.0 && abs(c.x) < -c.z * gateHalf.x * 0.97 && abs(c.y) < -c.z * gateHalf.y * 0.97) gone = true;
+      // Points between you and the gate part around it, like leaves.
+      vec3 line = gateAt - eyeL; float L = length(line); vec3 dir = line / L;
+      float a = dot(P - eyeL, dir);
+      if (open > 0.001 && a > 0.0 && a < L * 1.02) {
+        vec3 right = normalize(cross(dir, vec3(0.0, 1.0, 0.0))), up = cross(right, dir);
+        vec3 off = P - eyeL - dir * a; vec2 q = vec2(dot(off, right), dot(off, up));
+        vec2 r = max(gateR * vec2(open, sqrt(open)) * a / L, vec2(1e-4));
+        if (q.y < 0.0) r.y *= 0.45; // the ground stays under you
+        float m = max(length(q / r), 0.02), k = sqrt(1.0 + pow(1.0 / m, 2.6)) ;
+        float ragged = 1.0 + 0.25 * sin(atan(q.y, q.x) * 5.0 + h * 2.0);
+        P += (right * q.x + up * q.y) * (k - 1.0) * ragged;
+      }
+    }
+    // Water moves, and rings spread from where you are standing in it.
+    if (info.z > 0.5) {
+      float r = length(P.xz - eyeL.xz);
+      P.y += 0.012 * sin(P.x * 5.0 + time * 1.1) * sin(P.z * 3.1 - time * 0.8) + 0.05 * exp(-r * 0.7) * sin(r * 7.0 - time * 5.0) * moved;
+    } else if (position.y < 0.6) P += 0.012 * z / 14.0 * sin(vec3(1.0, 1.3, 0.7) * time * 0.7 + P.yzx * 1.7);
+
+    vec4 v = modelViewMatrix * vec4(P, 1.0); float dist = -v.z;
+    gl_Position = projectionMatrix * v;
+    float away = smoothstep(0.3, 4.0, length(eyeL));
+    vStretch = mix(1.0, info.y, away);
+    float s = length(modelMatrix[1].xyz) * ${(2 * HALF).toFixed(1)} * z / grid.y * 1.75 * thin * vStretch;
+    gl_PointSize = min(s * px / max(dist, 0.001), cap) * smoothstep(0.05, 0.6, dist);
+    if (gone || dist < 0.05) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+  }`;
+const FRAG = `
+  uniform sampler2D map, backMap; uniform vec2 grid; uniform float thin; varying vec2 vUv; varying float vLayer, vStretch;
+  void main() {
+    vec2 c = gl_PointCoord - 0.5; if (dot(c, c) > 0.27) discard;
+    vec2 at = vec2(vUv.x, 1.0 - vUv.y);
+    gl_FragColor = vec4((vLayer > 0.5 ? texture2D(backMap, at) : texture2D(map, at + vec2(c.x * vStretch, -c.y) * 1.75 * thin / grid)).rgb, 1.0);
+    #include <colorspace_fragment>
+  }`;
+// Three are drawn at once: the painting you came from, the one you're in, and the one inside its gap.
+const slots = [-1, 0, 1].map(level => {
+  const u = {}; for (const [k, v] of Object.entries({ map: null, backMap: null, grid: new THREE.Vector2(1, 1), aspect: 1, px: 1, time: 0, thin: 1, cap: 90, show: 1, open: 0, own: 0, moved: 0, hasGate: 1,
+    eyeL: new THREE.Vector3(), gateAt: new THREE.Vector3(), gateR: new THREE.Vector2(), gateHalf: new THREE.Vector2(), toGate: new THREE.Matrix4() })) u[k] = { value: v };
+  const pts = new THREE.Points(new THREE.BufferGeometry(), new THREE.ShaderMaterial({ uniforms: u, vertexShader: VERT, fragmentShader: FRAG }));
+  pts.frustumCulled = false; pts.matrixAutoUpdate = false; pts.visible = false; atlasScene.add(pts);
+  return { level, pts, u };
+});
+
+const aspectOf = k => loaded[k]?.data?.aspect ?? 1.45;
+// Where a painting's gate is, and the matrix that takes the inner painting's space into the outer one's.
+function gateOf(key) {
+  const { gate } = PAINTINGS[key], a = aspectOf(key);
+  const at = new THREE.Vector3((gate.at[0] - 0.5) * 2 * HALF * a * gate.z, (0.5 - gate.at[1]) * 2 * HALF * gate.z, -gate.z);
+  const turn = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -Math.atan2(at.x, -at.z));
+  return { ...gate, station: at, matrix: new THREE.Matrix4().compose(at, turn, new THREE.Vector3(1, 1, 1).multiplyScalar(gate.scale)) };
+}
+const inner = key => PAINTINGS[key].gate.to;
+const outer = key => Object.keys(PAINTINGS).find(k => inner(k) === key);
+
+const walk = { on: false, key: START, depth: 0, pos: new THREE.Vector3(), yaw: 0, pitch: 0, look: new THREE.Vector2(), lookTo: new THREE.Vector2(),
+  speed: 0, side: 0, push: 0, keys: {}, still: 0, intro: 0, seen: null };
+
+function drawAtlas(t) {
+  const cam = new THREE.Matrix4().compose(walk.pos, new THREE.Quaternion().setFromEuler(new THREE.Euler(walk.pitch + walk.look.y * 0.35, walk.yaw - walk.look.x * 0.55, 0, 'YXZ')), new THREE.Vector3(1, 1, 1));
+  eye.matrixAutoUpdate = false; eye.matrix.copy(cam); eye.matrixWorldNeedsUpdate = true;
+  const px = innerHeight * renderer.getPixelRatio() / 2 / Math.tan(THREE.MathUtils.degToRad(eye.fov / 2));
+  let key = walk.key; const m = new THREE.Matrix4();
+  const place = { 0: [key, m.clone()] };
+  if (walk.depth > 0) { const o = outer(key); place[-1] = [o, gateOf(o).matrix.clone().invert()]; }
+  for (const l of [1]) { m.multiply(gateOf(key).matrix); key = inner(key); place[l] = [key, m.clone()]; }
+  const toNext = gateOf(walk.key).station.distanceTo(walk.pos);
+  for (const s of slots) {
+    const p = place[s.level], D = p && loaded[p[0]]?.data; s.pts.visible = !!D;
+    if (!p) continue; if (!D) { load(p[0]); continue; }
+    const u = s.u, G = gateOf(p[0]), half = new THREE.Vector2(HALF * aspectOf(G.to), HALF);
+    s.pts.geometry = D.g; s.pts.matrix.copy(p[1]); s.pts.matrixWorldNeedsUpdate = true;
+    // Distant and left-behind paintings are drawn with fewer, larger points.
+    const near = THREE.MathUtils.clamp(1 - toNext / 9, 0, 1), frac = { '-1': 0.45, 0: 1 - 0.4 * near, 1: 0.3 + 0.7 * near }[s.level];
+    D.g.setDrawRange(0, D.n); s.count = Math.floor(D.n * frac * quality);
+    u.map.value = D.map; u.backMap.value = D.backMap; u.grid.value.copy(D.grid); u.aspect.value = D.aspect; u.px.value = px; u.cap.value = innerHeight * renderer.getPixelRatio() * 0.055; u.time.value = t / 1000; u.thin.value = (1.4 - 0.4 * frac * quality) / Math.sqrt(frac * quality);
+    const wake = THREE.MathUtils.smoothstep(-walk.pos.z, 0.5, 4.5);
+    u.show.value = s.level === 1 ? wake * 1.001 : walk.depth === 0 && s.level === 0 ? ease(walk.intro) * 1.001 : 1;
+    if (s.level === 1 && wake === 0) { s.pts.visible = false; continue; }
+    u.own.value = s.level < 0 ? 1 : s.level === 0 ? wake : 0;
+    u.moved.value = Math.min(1, Math.abs(walk.speed));
+    const toLocal = p[1].clone().invert(), e = walk.pos.clone().applyMatrix4(toLocal); u.eyeL.value.copy(e);
+    u.toGate.value.copy(G.matrix).invert(); u.gateHalf.value.copy(half);
+    const mid = 9; u.gateAt.value.set(0, 0, -mid).applyMatrix4(G.matrix); u.gateR.value.copy(half).multiplyScalar(mid * G.scale * 0.95);
+    const d = e.distanceTo(G.station), into = Math.max(0, -e.z);
+    u.open.value = s.level < 0 ? THREE.MathUtils.smoothstep(u.gateAt.value.distanceTo(e), 0, G.scale * mid)
+      : 0.1 * THREE.MathUtils.smoothstep(into, 0.6, 3.5) + 0.9 * (1 - THREE.MathUtils.smoothstep(d, G.scale * 2, G.z * 0.62)) * (into > 0 ? 1 : 0);
+    s.pts.onBeforeRender = () => { D.g.setDrawRange(0, s.count); };
+  }
+  // Behind everything: black at the start, then the painting's own darkness.
+  bg.lerpColors(BLACK, tint.setHex(PAINTINGS[walk.key].shade), walk.depth ? 1 : THREE.MathUtils.smoothstep(-walk.pos.z, 1, 7));
+  shade.lerp(bg, 0.06); renderer.setClearColor(shade); renderer.render(atlasScene, eye); renderer.setClearColor(0x000000);
+}
+const BLACK = new THREE.Color(0), bg = new THREE.Color(), tint = new THREE.Color(), shade = new THREE.Color(0);
+
+const ease = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+function moveAtlas(t, dt) {
+  const K = walk.keys, on = (...k) => k.some(x => K[x]);
+  const drive = (on('w', 'arrowup') ? 1 : 0) - (on('s', 'arrowdown') ? 1 : 0) + walk.push, strafe = (on('d') ? 1 : 0) - (on('a') ? 1 : 0), turn = (on('arrowleft') ? 1 : 0) - (on('arrowright') ? 1 : 0);
+  walk.push *= Math.exp(-dt * 2.2);
+  walk.speed += (THREE.MathUtils.clamp(drive, -1.6, 1.6) - walk.speed) * (1 - Math.exp(-dt * 4));
+  walk.side += (strafe - walk.side) * (1 - Math.exp(-dt * 4));
+  walk.yaw += turn * dt * 0.9;
+  walk.look.lerp(walk.lookTo, 1 - Math.exp(-dt * 5));
+  const busy = Math.abs(drive) + Math.abs(strafe) + Math.abs(turn) > 0.04; walk.still = busy ? 0 : walk.still + dt;
+
+  const G = gateOf(walk.key), d = G.station.distanceTo(walk.pos);
+  // Near a gate, steps shorten to match the smaller world inside it.
+  const pace = (slow < 1 ? 1.1 : 1.7) * THREE.MathUtils.clamp(d / 4, G.scale, 1);
+  const heading = walk.yaw - walk.look.x * 0.55, fx = -Math.sin(heading), fz = -Math.cos(heading);
+  walk.pos.x += (fx * walk.speed - fz * walk.side) * pace * dt; walk.pos.z += (fz * walk.speed + fx * walk.side) * pace * dt;
+  // A light hand on the shoulder: walking roughly at the gap turns you into it.
+  if (walk.speed > 0.1 && walk.pos.z > G.station.z) {
+    const want = Math.atan2(-(G.station.x - walk.pos.x), -(G.station.z - walk.pos.z)), off = want - heading;
+    if (Math.abs(off) < 0.7) walk.yaw += off * dt * 0.55 * Math.min(1, walk.speed);
+  }
+  const reach = Math.max(1, 0.5 * aspectOf(walk.key) * Math.max(3, -walk.pos.z));
+  walk.pos.x = THREE.MathUtils.clamp(walk.pos.x, -reach, reach); walk.pos.z = THREE.MathUtils.clamp(walk.pos.z, -30, walk.depth ? 3 : 1.2);
+  walk.pos.y += (G.station.y * ease(-walk.pos.z / G.z) - walk.pos.y) * (1 - Math.exp(-dt * 6));
+
+  // Crossing: once you pass the inner painting's station, its space becomes yours, and the count starts again.
+  const inn = walk.pos.clone().applyMatrix4(G.matrix.clone().invert());
+  if (inn.z < 0 && inn.z > -8 && Math.abs(inn.x) < 5 && loaded[G.to]?.data) {
+    const turnBy = Math.atan2(-G.station.x, -G.station.z);
+    walk.pos.copy(inn); walk.yaw -= turnBy; walk.key = G.to; walk.depth++; walk.speed *= 1;
+  } else if (walk.depth > 0 && walk.pos.z > 0.05) {
+    const o = outer(walk.key), H = gateOf(o);
+    walk.pos.applyMatrix4(H.matrix); walk.yaw += Math.atan2(-H.station.x, -H.station.z); walk.key = o; walk.depth--;
+  }
+  // Pause near a station and you settle onto it: the points fall into line and it is the painting.
+  if (walk.still > 0.8 && walk.pos.length() < 1.3) {
+    const k = 1 - Math.exp(-dt * 1.5); walk.pos.multiplyScalar(1 - k); walk.yaw = Math.atan2(Math.sin(walk.yaw), Math.cos(walk.yaw)) * (1 - k); walk.pitch *= 1 - k;
+  }
+  load(walk.key); load(inner(walk.key));
+  if (loaded[walk.key]?.data) walk.intro = Math.min(1, walk.intro + dt / 2.4);
+
+  const atStation = walk.pos.length() < 2.5;
+  if (atStation && walk.seen !== walk.key + walk.depth) {
+    walk.seen = walk.key + walk.depth; const P = PAINTINGS[walk.key];
+    $('caption').replaceChildren(P.title, Object.assign(document.createElement('span'), { textContent: P.by }));
+  }
+  $('caption').style.opacity = atStation && loaded[walk.key]?.data ? 1 : 0;
+  if (-walk.pos.z > 2 || walk.depth) $('hint').style.opacity = 0;
+}
+
+// Slower machines get fewer, larger points and fewer pixels, until it runs smoothly.
+let quality = 1, slowFor = 0;
+function adapt(ms) {
+  slowFor = ms > 30 ? slowFor + 1 : Math.max(0, slowFor - 0.5);
+  if (slowFor > 14 && quality > 0.2) { quality *= 0.65; slowFor = 0; renderer.setPixelRatio(Math.max(1, 2 * Math.sqrt(quality))); }
+}
+
+function fitAtlas() {
+  eye.aspect = innerWidth / innerHeight;
+  const half = Math.min(Math.max(HALF / 0.93, HALF * 1.46 / 0.96 / eye.aspect), 0.9);
+  eye.fov = THREE.MathUtils.radToDeg(Math.atan(half)) * 2; eye.updateProjectionMatrix();
+}
+$('leave').onclick = () => { location.hash = ''; };
+if (matchMedia('(pointer: coarse)').matches) $('hint').textContent = 'hold to walk, drag to look';
+addEventListener('wheel', e => { if (walk.on) walk.push = THREE.MathUtils.clamp(walk.push + THREE.MathUtils.clamp(e.deltaY * (e.deltaMode ? 24 : 1), -120, 120) * 0.004, -1.5, 1.5); }, { passive: true });
+let hold = null;
+addEventListener('pointerdown', e => { if (walk.on && !e.target.closest('a, button')) hold = { x: e.clientX, y: e.clientY, yaw: walk.yaw, pitch: walk.pitch, touch: e.pointerType !== 'mouse' }; });
+addEventListener('pointermove', e => {
+  if (!walk.on) return;
+  if (e.pointerType === 'mouse') walk.lookTo.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2);
+  if (hold?.touch) { walk.yaw = hold.yaw + (e.clientX - hold.x) / innerWidth * 1.6; walk.pitch = THREE.MathUtils.clamp(hold.pitch + (e.clientY - hold.y) / innerHeight * 0.9, -0.6, 0.6); }
+});
+for (const n of ['pointerup', 'pointercancel', 'blur']) addEventListener(n, () => { hold = null; if (n === 'blur') walk.keys = {}; });
+addEventListener('keydown', e => {
+  if (!walk.on) return;
+  if (e.key === 'Escape') location.hash = '';
+  if (!e.metaKey && !e.ctrlKey) walk.keys[e.key.toLowerCase()] = true;
+});
+addEventListener('keyup', e => { delete walk.keys[e.key.toLowerCase()]; });
+
+// #atlas in the address opens it, so it can be linked to directly, and Back returns to the spotlight.
+let mode = 'spot'; const atlas = walk;
+function route() {
+  if (location.hash === '#atlas') {
+    load(START);
+    if (!walk.on) Object.assign(walk, { on: true, key: START, depth: 0, yaw: 0, pitch: 0, speed: 0, side: 0, push: 0, keys: {}, still: 0, intro: 0, seen: null }), walk.pos.set(0, 0, 0), walk.look.set(0, 0), walk.lookTo.set(0, 0), $('hint').style.opacity = 1;
+  } else if (walk.on) { walk.on = false; mode = 'spot'; dim = 0; pointerOn = false; aim.set(0, 0); renderer.setPixelRatio(2); quality = 1; slowFor = 0; document.body.className = ''; }
+}
+addEventListener('hashchange', route);
+fitAtlas(); route();
+
+let running = true, before = 0;
+function loop(t) {
+  if (!running) return;
+  const ms = t - before, dt = Math.min(0.1, ms / 1000); before = t;
+  if (mode === 'atlas' && walk.intro > 0.2 && ms < 2000) adapt(ms);
+  if (walk.on && mode === 'spot') { // the light closes, then the painting gathers out of the dark
+    dim = Math.max(0, dim - dt / 0.7);
+    if (dim === 0) { mode = 'atlas'; document.body.className = 'in-atlas'; document.body.style.cursor = ''; }
+  } else if (!walk.on && dim < 1) dim = Math.min(1, dim + dt / 0.9);
+  if (mode === 'atlas') { if (hold) walk.push = Math.max(walk.push, 1); moveAtlas(t, dt); drawAtlas(t); } else frame(t);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+// For testing.
+window.__still = (t, nx, ny) => { running = false; pointerOn = true; aimGoal.set(nx, ny); aim.copy(aimGoal); lastMove = performance.now(); frame(t); };
+window.__walk = async steps => { running = false; walk.on = true; mode = 'atlas'; document.body.className = 'in-atlas'; await Promise.all(Object.keys(PAINTINGS).map(load)); fitAtlas(); walk.intro = 1; walk.sim ??= 0;
+  for (const [n, keys, lx] of steps) { walk.keys = Object.fromEntries([...keys].map(k => [k, true])); walk.lookTo.x = walk.look.x = lx || 0; for (let i = 0; i < n; i++) moveAtlas(walk.sim += 33, 0.033); }
+  drawAtlas(walk.sim); return [walk.key, walk.depth, ...walk.pos.toArray().map(v => +v.toFixed(2)), +walk.yaw.toFixed(2)]; };
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+  layout();
+  fitAtlas();
+});
+</script>
+</body>
+</html>

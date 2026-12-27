@@ -69,21 +69,47 @@ const ASSETS = {
   },
   "hay": {
     "color": "img/hay-color.webp",
-    "depth": "img/hay-depth.png",
-    "back": "img/hay-back.webp",
-    "backDepth": "img/hay-backdepth.png"
+    "map": "img/hay-map.png",
+    "map2": "img/hay-map2.png",
+    "ground": "img/hay-ground.webp",
+    "groundTop": 0.6145454545454545,
+    "hidden": "img/hay-hidden.webp",
+    "sky": "img/hay-sky.webp",
+    "skyEnd": 0.6290909090909091,
+    "vh": 0.6,
+    "H": 2.4,
+    "invMax": 0.22077158093452454,
+    "tMax": 4.0,
+    "aspect": 1.4545454545454546,
+    "depth": "img/hay-depth.png"
   },
   "ophelia": {
     "color": "img/ophelia-color.webp",
-    "depth": "img/ophelia-depth.png",
-    "back": "img/ophelia-back.webp",
-    "backDepth": "img/ophelia-backdepth.png"
+    "map": "img/ophelia-map.png",
+    "map2": "img/ophelia-map2.png",
+    "ground": "img/ophelia-ground.webp",
+    "groundTop": 0.4889705882352941,
+    "hidden": "img/ophelia-hidden.webp",
+    "vh": 0.25,
+    "H": 1.5,
+    "invMax": 0.49959149956703186,
+    "tMax": 1.2,
+    "aspect": 1.4705882352941178
   },
   "dame": {
     "color": "img/dame-color.webp",
-    "depth": "img/dame-depth.png",
-    "back": "img/dame-back.webp",
-    "backDepth": "img/dame-backdepth.png"
+    "map": "img/dame-map.png",
+    "map2": "img/dame-map2.png",
+    "ground": "img/dame-ground.webp",
+    "groundTop": 0.4292185730464326,
+    "hidden": "img/dame-hidden.webp",
+    "sky": "img/dame-sky.webp",
+    "skyEnd": 0.48924122310305773,
+    "vh": 0.2,
+    "H": 1.9,
+    "invMax": 0.6474648118019104,
+    "tMax": 1.0,
+    "aspect": 1.3590033975084939
   }
 };
 
@@ -343,258 +369,340 @@ function frame(t) {
 }
 
 // ---------------------------------------------------------------------------
-// The atlas: paintings inside the gaps of other paintings.
+// The atlas: paintings built as places, with other paintings hidden in them.
 //
-// Each painting is a cloud of points set back along the painter's sightlines, so from one spot
-// (its station, the origin) it is exactly the painting, and from anywhere else it is a place.
-// A gate is a gap in a painting. Another whole painting stands in it, at a smaller scale. As you
-// walk toward it the points in the way part, and when you reach its station it is the world.
-// Its gates hold further paintings. The last one here holds the first, so there is no end.
+// Each painting is taken apart like a film set. Its ground is laid flat and painted in under everything.
+// Its sky is painted in behind everything. What stands on the ground (a house, trees, a horse) is given
+// a back and a thickness, so you can walk around it. All of them share one ground and one scale.
+// From the spot it was painted from, the origin of its own space, each is still exactly the painting.
 //
-// gate.at: where the gap is, [left-right, top-bottom], 0 to 1. gate.z: how far in. gate.scale: size of what's inside.
+// inside: another painting, standing somewhere in this one. x, z: where its painter stood, in meters
+// (z is negative going in). turn: which way it faces, in degrees to the left.
 const PAINTINGS = {
-  hay:     { title: 'The Hay Wain', by: 'John Constable, 1821', gate: { to: 'ophelia', at: [0.365, 0.585], z: 15.5, scale: 0.20 },
-             shade: 0x15160f, water: [[.15,.80],[.26,.71],[.45,.69],[.64,.69],[.66,.73],[.82,.77],[1,.82],[1,.94],[.55,.94],[.3,.90],[.15,.86]] },
-  ophelia: { title: 'Ophelia', by: 'John Everett Millais, 1851–52', gate: { to: 'dame', at: [0.665, 0.44], z: 18, scale: 0.20 },
-             shade: 0x0e160a, water: [[.2,.52],[.75,.58],[1,.64],[1,.98],[.75,.86],[.45,.78],[.2,.78]] },
-  dame:    { title: 'La Belle Dame sans Merci', by: 'Frank Dicksee, c. 1901', gate: { to: 'hay', at: [0.33, 0.37], z: 9.5, scale: 0.24 }, shade: 0x1c140c, water: [] },
+  hay:     { title: 'The Hay Wain', by: 'John Constable, 1821', scale: 1, roam: 60, inside: { to: 'ophelia', x: -8.7, z: -23.6, turn: 90 } },
+  ophelia: { title: 'Ophelia', by: 'John Everett Millais, 1851–52', scale: 0.8, roam: 14, deep: 6.2, inside: { to: 'dame', x: 0.4, z: -7.4, turn: 0 } },
+  dame:    { title: 'La Belle Dame sans Merci', by: 'Frank Dicksee, c. 1901', scale: 1, roam: 30, high: [0.31, 0.25, 0.28, 1], inside: { to: 'hay', x: -1.6, z: -6.5, turn: 0 } },
 };
-const START = 'hay', NEAR = 4, FAR = 40, HALF = 0.5; // HALF: half the painting's height at one unit away
+const START = 'hay', TALL = 1.35; // TALL: your eye height once you are walking
 const $ = id => document.getElementById(id);
 const atlasScene = new THREE.Scene();
-const eye = new THREE.PerspectiveCamera(50, 1, 0.02, 900);
-const loaded = {};
-
-function inside(poly, x, y) {
-  let r = false;
-  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++)
-    if ((poly[i][1] > y) !== (poly[j][1] > y) && x < (poly[j][0] - poly[i][0]) * (y - poly[i][1]) / (poly[j][1] - poly[i][1]) + poly[i][0]) r = !r;
-  return r;
-}
-const zOf = d => 1 / (1 / FAR + d * (1 / NEAR - 1 / FAR));
+const eye = new THREE.PerspectiveCamera(50, 1, 0.03, 600);
+const loaded = {}, SKY = 1, GROUND = 2, OBJ = 4, FRINGE = 8, HIDE = 16, WATER = 32, LEAF = 64, BOX = 128;
+const small = Math.min(innerWidth, innerHeight) < 600;
+const rest = () => new Promise(r => setTimeout(r));
 
 function load(key) {
   return loaded[key] ??= (async () => {
-    const P = PAINTINGS[key], A = ASSETS[key];
-    // 'back' is a guess at what each figure hides, so stepping aside finds more painting, not a hole.
-    const [color, depth, back, backDepth] = await Promise.all([A.color, A.depth, A.back, A.backDepth].map(pixels));
-    const aspect = color.w / color.h, cols = Math.min(innerWidth, innerHeight) < 600 ? 520 : 1000, rows = Math.round(cols / aspect);
-    const at = (u, v) => depth.data[(Math.min(depth.h - 1, Math.floor(v * depth.h)) * depth.w + Math.min(depth.w - 1, Math.floor(u * depth.w))) * 4] / 255;
-    let n = 0; const pos = new Float32Array(cols * rows * 6), info = new Float32Array(cols * rows * 8);
-    const add = (u, v, d, layer, stretch, wet) => { pos.set([u, v, d], n * 3); info.set([layer, stretch, wet, Math.random()], n * 4); n++; };
-    for (let j = 0; j < rows; j++) for (let k = 0; k < cols; k++) {
-      // Scattered a little off the grid, and in depth by less than the depth map can measure, so no rows or rings show.
-      const u = (k + 0.5 + (Math.random() - 0.5) * 0.7) / cols, v = (j + 0.5 + (Math.random() - 0.5) * 0.7) / rows, haze = () => (Math.random() - 0.5) * 1.3 / 255;
-      if (color.data[(Math.floor(v * color.h) * color.w + Math.floor(u * color.w)) * 4 + 3] < 200) continue;
-      const d = Math.max(0, at(u, v) + haze()), up = at(u, Math.max(0, v - 1.5 / rows)), dn = at(u, Math.min(1, v + 1.5 / rows)), z = zOf(d);
-      // On ground seen edge-on, rows of points are far apart: note by how much, so they can grow to close up.
-      const stretch = Math.abs(up - dn) > 0.05 ? 1 : Math.min(6, Math.max(1, Math.abs(zOf(up) - zOf(dn)) / 3 / (2 * HALF * z / rows)));
-      add(u, v, d, 0, stretch, inside(P.water, u, v) ? 1 : 0);
-      const b = (Math.floor(v * back.h) * back.w + Math.floor(u * back.w)) * 4;
-      if (back.data[b + 3] > 200) add(u, v, Math.max(0, backDepth.data[b] / 255 + haze()), 1, 2.0, 0);
-    }
-    // Shuffled, so that drawing only the first part of the list is an even, thinner version of the whole.
-    for (let i = n - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      for (let c = 0; c < 3; c++) { const t = pos[i * 3 + c]; pos[i * 3 + c] = pos[j * 3 + c]; pos[j * 3 + c] = t; }
-      for (let c = 0; c < 4; c++) { const t = info[i * 4 + c]; info[i * 4 + c] = info[j * 4 + c]; info[j * 4 + c] = t; }
-    }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(pos.slice(0, n * 3), 3));
-    g.setAttribute('info', new THREE.BufferAttribute(info.slice(0, n * 4), 4));
-    const tex = (im, mip) => { const t = new THREE.Texture(im); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = mip; if (!mip) t.minFilter = THREE.LinearFilter; t.needsUpdate = true; renderer.initTexture(t); return t; };
-    loaded[key].data = { g, n, aspect, grid: new THREE.Vector2(cols, rows), map: tex(color.im, true), backMap: tex(back.im, false) };
-  })();
-}
-
-const VERT = `
-  uniform vec2 grid; uniform float aspect, px, time, thin, cap, show, open, own, moved, hasGate; uniform vec3 eyeL, gateAt; uniform vec2 gateR, gateHalf; uniform mat4 toGate;
-  attribute vec4 info; varying vec2 vUv; varying float vLayer, vStretch, vFade;
-  void main() {
-    vUv = position.xy; vLayer = info.x; vFade = 1.0;
-    float z = 1.0 / mix(${(1 / FAR).toFixed(5)}, ${(1 / NEAR).toFixed(5)}, position.z), h = info.w;
-    vec3 P = vec3((position.x - 0.5) * ${(2 * HALF).toFixed(1)} * aspect * z, (0.5 - position.y) * ${(2 * HALF).toFixed(1)} * z, -z);
-
-    // Frayed edges, so a painting ends in scattered points and not in a straight cut.
-    vec2 e = min(position.xy, 1.0 - position.xy) * vec2(aspect, 1.0);
-    float edge = min(e.x, e.y);
-    bool gone = edge < 0.035 * h * h * 1.6 || h > show;
-
-    if (hasGate > 0.5) {
-      // Whatever stands inside the gate owns that space.
-      vec3 c = (toGate * vec4(P, 1.0)).xyz;
-      if (h < own * 1.001 && c.z < -0.2 && c.z > -42.0 && abs(c.x) < -c.z * gateHalf.x * 0.97 && abs(c.y) < -c.z * gateHalf.y * 0.97) gone = true;
-      // Points between you and the gate part around it, like leaves.
-      vec3 line = gateAt - eyeL; float L = length(line); vec3 dir = line / L;
-      float a = dot(P - eyeL, dir);
-      if (open > 0.001 && a > 0.0 && a < L * 1.02) {
-        vec3 right = normalize(cross(dir, vec3(0.0, 1.0, 0.0))), up = cross(right, dir);
-        vec3 off = P - eyeL - dir * a; vec2 q = vec2(dot(off, right), dot(off, up));
-        vec2 r = max(gateR * vec2(open, sqrt(open)) * a / L, vec2(1e-4));
-        if (q.y < 0.0) r.y *= 0.45; // the ground stays under you
-        float m = max(length(q / r), 0.02), k = sqrt(1.0 + pow(1.0 / m, 2.6)) ;
-        float ragged = 1.0 + 0.25 * sin(atan(q.y, q.x) * 5.0 + h * 2.0);
-        P += (right * q.x + up * q.y) * (k - 1.0) * ragged;
+    const A = ASSETS[key], asp = A.aspect, vh = A.vh, H = A.H;
+    const [color, map, map2, under, hidden, sky] = await Promise.all([A.color, A.map, A.map2, A.ground, A.hidden, A.sky].map(s => s && pixels(s)));
+    const mw = map.w, mh = map.h, M = map.data, M2 = map2.data;
+    const cap = small ? 1.6e6 : 6e6, P = new Float32Array(cap * 3), C = new Uint8Array(cap * 4), T = new Uint16Array(cap); let n = 0;
+    const NX = 16, NY = 11, rnd = Math.random;
+    const inv = i => (M[i * 4] * 16 + (M[i * 4 + 1] >> 4)) / 4095 * A.invMax, inv2 = i => (M2[i * 4] * 16 + (M2[i * 4 + 1] >> 4)) / 4095 * A.invMax;
+    const at = (u, v) => Math.min(mh - 1, Math.max(0, Math.floor(v * mh))) * mw + Math.min(mw - 1, Math.max(0, Math.floor(u * mw)));
+    // Smooth between depth samples on a surface, but never across a silhouette.
+    const invSmooth = (u, v) => {
+      const x = Math.min(mw - 1.001, Math.max(0, u * mw - 0.5)), y = Math.min(mh - 1.001, Math.max(0, v * mh - 0.5)), i = Math.floor(y) * mw + Math.floor(x), fx = x % 1, fy = y % 1;
+      const a = inv(i), b = inv(i + 1), c = inv(i + mw), d = inv(i + mw + 1), lo = Math.min(a, b, c, d), hi = Math.max(a, b, c, d);
+      return hi > lo * 1.05 ? inv(at(u, v)) : (a * (1 - fx) + b * fx) * (1 - fy) + (c * (1 - fx) + d * fx) * fy;
+    };
+    const put = (x, y, z, img, u, v, tile, flag, dim = 1) => {
+      if (n >= cap) return;
+      const q = (Math.min(img.h - 1, Math.max(0, Math.floor(v * img.h))) * img.w + Math.min(img.w - 1, Math.max(0, Math.floor(u * img.w)))) * 4;
+      P[n * 3] = x; P[n * 3 + 1] = y; P[n * 3 + 2] = z;
+      C[n * 4] = img.data[q] * dim; C[n * 4 + 1] = img.data[q + 1] * dim; C[n * 4 + 2] = img.data[q + 2] * dim; C[n * 4 + 3] = flag; T[n++] = tile;
+    };
+    const tileOf = (u, v, layer) => layer * NX * NY + Math.floor(v * NY * 0.9999) * NX + Math.floor(u * NX * 0.9999);
+    const cols = small ? 800 : 1900;
+    // 1. The painting itself, all but the sky.
+    const rows = Math.round(cols / asp);
+    for (let j = 0; j < rows; j++) {
+      if (j % 200 === 0) await rest();
+      for (let k = 0; k < cols; k++) {
+        const u = (k + rnd()) / cols, v = (j + rnd()) / rows, i = at(u, v), f = M[i * 4 + 2];
+        if (!f || f & SKY || f & FRINGE) continue;
+        let z = 1 / invSmooth(u, v);
+        if (f & LEAF) z += rnd() * rnd() * M2[i * 4 + 2] / 255 * A.tMax; // leaves fill the depth of the tree
+        put((u - 0.5) * asp * z, (vh - v) * z, -z, color, u, v, tileOf(u, v, 0), f & GROUND ? (f & WATER ? 3 : 2) : 0);
       }
     }
-    // Water moves, and rings spread from where you are standing in it.
-    if (info.z > 0.5) {
-      float r = length(P.xz - eyeL.xz);
-      P.y += 0.012 * sin(P.x * 5.0 + time * 1.1) * sin(P.z * 3.1 - time * 0.8) + 0.05 * exp(-r * 0.7) * sin(r * 7.0 - time * 5.0) * moved;
-    } else if (position.y < 0.6) P += 0.012 * z / 14.0 * sin(vec3(1.0, 1.3, 0.7) * time * 0.7 + P.yzx * 1.7);
-
-    vec4 v = modelViewMatrix * vec4(P, 1.0); float dist = -v.z;
-    gl_Position = projectionMatrix * v;
-    float away = smoothstep(0.3, 4.0, length(eyeL));
-    vStretch = mix(1.0, info.y, away);
-    float s = length(modelMatrix[1].xyz) * ${(2 * HALF).toFixed(1)} * z / grid.y * 1.75 * thin * vStretch;
-    gl_PointSize = min(s * px / max(dist, 0.001), cap) * smoothstep(0.05, 0.6, dist);
-    if (gone || dist < 0.05) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
-  }`;
-const FRAG = `
-  uniform sampler2D map, backMap; uniform vec2 grid; uniform float thin; varying vec2 vUv; varying float vLayer, vStretch;
-  void main() {
-    vec2 c = gl_PointCoord - 0.5; if (dot(c, c) > 0.27) discard;
-    vec2 at = vec2(vUv.x, 1.0 - vUv.y);
-    gl_FragColor = vec4((vLayer > 0.5 ? texture2D(backMap, at) : texture2D(map, at + vec2(c.x * vStretch, -c.y) * 1.75 * thin / grid)).rgb, 1.0);
-    #include <colorspace_fragment>
-  }`;
-// Three are drawn at once: the painting you came from, the one you're in, and the one inside its gap.
-const slots = [-1, 0, 1].map(level => {
-  const u = {}; for (const [k, v] of Object.entries({ map: null, backMap: null, grid: new THREE.Vector2(1, 1), aspect: 1, px: 1, time: 0, thin: 1, cap: 90, show: 1, open: 0, own: 0, moved: 0, hasGate: 1,
-    eyeL: new THREE.Vector3(), gateAt: new THREE.Vector3(), gateR: new THREE.Vector2(), gateHalf: new THREE.Vector2(), toGate: new THREE.Matrix4() })) u[k] = { value: v };
-  const pts = new THREE.Points(new THREE.BufferGeometry(), new THREE.ShaderMaterial({ uniforms: u, vertexShader: VERT, fragmentShader: FRAG }));
-  pts.frustumCulled = false; pts.matrixAutoUpdate = false; pts.visible = false; atlasScene.add(pts);
-  return { level, pts, u };
-});
-
-const aspectOf = k => loaded[k]?.data?.aspect ?? 1.45;
-// Where a painting's gate is, and the matrix that takes the inner painting's space into the outer one's.
-function gateOf(key) {
-  const { gate } = PAINTINGS[key], a = aspectOf(key);
-  const at = new THREE.Vector3((gate.at[0] - 0.5) * 2 * HALF * a * gate.z, (0.5 - gate.at[1]) * 2 * HALF * gate.z, -gate.z);
-  const turn = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -Math.atan2(at.x, -at.z));
-  return { ...gate, station: at, matrix: new THREE.Matrix4().compose(at, turn, new THREE.Vector3(1, 1, 1).multiplyScalar(gate.scale)) };
+    // 2. Backs of things, and surfaces that carry on behind nearer things.
+    const c2 = Math.round(cols * 0.55), r2 = Math.round(c2 / asp);
+    for (let j = 0; j < r2; j++) {
+      if (j % 200 === 0) await rest();
+      for (let k = 0; k < c2; k++) {
+        const u = (k + rnd()) / c2, v = (j + rnd()) / r2, i = at(u, v), f = M[i * 4 + 2];
+        if (f & HIDE && inv2(i) > 0) { const z = 1 / inv2(i); put((u - 0.5) * asp * z, (vh - v) * z, -z, hidden, u, v, tileOf(u, v, 1), 8); }
+        if (!(f & OBJ) || f & FRINGE) continue;
+        const t = f & BOX ? BOXDEEP : M2[i * 4 + 2] / 255 * A.tMax; if (t < 0.02) continue;
+        const z = 1 / inv(i), x = (u - 0.5) * asp * z, y = (vh - v) * z;
+        if (f & BOX) put(x, y, -z - t, color, u, v, tileOf(u, v, 1), 8, 0.8);
+        else { const s = (z + t) / z; put(x * s, y * s, -z - t, color, u, v, tileOf(u, v, 1), 8, 0.75); }
+      }
+    }
+    // 3. The sides of buildings: the front's own surface, folded around the corner.
+    for (let j = 0; j < mh; j++) {
+      let r = -1; for (let k = mw - 1; k >= 0; k--) if (M[(j * mw + k) * 4 + 2] & BOX) { r = k; break; }
+      if (r < 0) continue;
+      const v = (j + 0.5) / mh, z = 1 / inv(j * mw + r - 3), x = (r / mw - 0.5) * asp * z, cell = asp * z / mw;
+      for (let s = 0; s < BOXDEEP; s += cell * 0.8) { const g = s + rnd() * cell; put(x + (rnd() - 0.5) * cell, (vh - v) * z + (rnd() - 0.5) * cell, -z - g, color, Math.max(0, r / mw - 0.01 - g / cell / mw), v, tileOf(r / mw, v, 2), 8, 0.85); }
+    }
+    for (let k = 0; k < mw; k++) {
+      let r = -1; for (let j = 0; j < mh; j++) if (M[(j * mw + k) * 4 + 2] & BOX) { r = j; break; }
+      if (r < 0) continue;
+      const u = (k + 0.5) / mw, z = 1 / inv((r + 3) * mw + k), cell = asp * z / mw;
+      for (let s = 0; s < BOXDEEP; s += cell) { const g = s + rnd() * cell; put((u - 0.5) * asp * z, (vh - r / mh) * z + (rnd() - 0.5) * cell, -z - g, color, u, Math.min(0.99, r / mh + 0.01 + g / cell / mh * 0.6), tileOf(u, r / mh, 2), 8, 0.9); }
+    }
+    // Walls the bushes hide: carried down to the ground, front and back and on the open side, in the house's own plaster and brick.
+    const tops = []; for (let k = 0; k < mw; k++) for (let j = 0; j < mh; j++) if (M[(j * mw + k) * 4 + 2] & BOX) { const z = 1 / inv((j + 4) * mw + k); if (z > 14 && z < 18.5) tops.push([k, j]); break; }
+    tops.forEach(([k, j], q) => {
+      const z = 1 / inv((j + 4) * mw + k), cell = asp * z / mw, x = ((k + 0.5) / mw - 0.5) * asp * z, y0 = (vh - j / mh) * z, end = q >= tops.length - 1 || q % 2 === 0 ? 1 : 0;
+      const wall = (px_, y, pz) => { const s = (y0 - y) / cell / mh; put(px_, y, pz, color, fold(0.055 + rnd() * 0.004 + (px_ - x + pz + z) * 0.02 + k / mw * 0.25, 0.045, 0.105), fold(0.52 + s, 0.51, 0.66), tileOf(k / mw, Math.min(0.99, j / mh + s * 0.5), 2), 8, 0.8); };
+      if (end) for (let y = y0 - 0.15; y > -H; y -= cell * 1.5) { wall(x + (rnd() - 0.5) * cell * 14, y + rnd() * cell, -z - BOXDEEP); if (y < y0 - 1) wall(x + (rnd() - 0.5) * cell * 14, y + rnd() * cell, -z - 0.05); }
+    });
+    if (tops.length) { const [k, j] = tops.filter(t => t[1] / mh < 0.45).pop() || tops[tops.length - 1], z = 1 / inv((j + 4) * mw + k - 3), cell = asp * z / mw, x = (k / mw - 0.5) * asp * z, y0 = (vh - j / mh) * z;
+      for (let y = y0; y > -H; y -= cell * 1.3) for (let s = 0; s < BOXDEEP; s += cell * 1.3) put(x + (rnd() - 0.5) * 0.03, y + rnd() * cell, -z - s - rnd() * cell, color, fold(0.05 + s * 0.02, 0.045, 0.105), fold(0.52 + (y0 - y) / cell / mh, 0.51, 0.66), tileOf(k / mw, 0.5, 2), 8, 0.72); }
+    await rest();
+    // 4. The ground, laid flat and even, under everything and on past the frame.
+    const half = key === 'hay' ? 26 : key === 'dame' ? 9 : 5, deep = key === 'hay' ? 44 : key === 'dame' ? 14 : 7, N = small ? 9e4 : key === 'hay' ? 9e5 : 4e5;
+    for (let k = 0; k < N; k++) {
+      const x = (rnd() * 2 - 1) * half, z = rnd() * deep, [u0, v] = groundUV(A, x, z), reach = Math.max(1, z) / H / mh / asp * 1.2, u = fold(u0 + (rnd() + rnd() - 1) * reach * 3, 0.01, 0.99);
+      put(x, -H, -z, under, u, (v - A.groundTop) / (1 - A.groundTop), 3 * NX * NY + Math.floor(z / deep * NY) * NX + Math.floor((x / half * 0.5 + 0.5) * NX * 0.9999), 6);
+    }
+    // Sort into tiles, each in random order, so that any first part of a tile is an even, thinner version of it.
+    const tiles = 4 * NX * NY, count = new Uint32Array(tiles + 1); for (let i = 0; i < n; i++) count[T[i] + 1]++;
+    for (let t = 0; t < tiles; t++) count[t + 1] += count[t];
+    const slot = count.slice(), order = new Uint32Array(n); for (let i = 0; i < n; i++) order[slot[T[i]]++] = i;
+    await rest();
+    for (let t = 0; t < tiles; t++) for (let a = count[t], i = count[t + 1] - 1; i > a; i--) { const j = a + Math.floor(rnd() * (i - a + 1)), s = order[i]; order[i] = order[j]; order[j] = s; }
+    await rest();
+    const pos = new Float32Array(n * 3), col = new Uint8Array(n * 4);
+    for (let i = 0; i < n; i++) { const o = order[i]; pos[i * 3] = P[o * 3]; pos[i * 3 + 1] = P[o * 3 + 1]; pos[i * 3 + 2] = P[o * 3 + 2]; col[i * 4] = C[o * 4]; col[i * 4 + 1] = C[o * 4 + 1]; col[i * 4 + 2] = C[o * 4 + 2]; col[i * 4 + 3] = C[o * 4 + 3]; }
+    const list = [];
+    for (let t = 0; t < tiles; t++) {
+      const a = count[t], b = count[t + 1]; if (a === b) continue;
+      const box = new THREE.Box3(), p = new THREE.Vector3(); let gap = 0;
+      const world = t >= 3 * NX * NY, per = t < NX * NY ? cols : t < 2 * NX * NY ? c2 : mw;
+      for (let i = a; i < b; i++) { p.fromArray(pos, i * 3); box.expandByPoint(p); gap -= p.z; }
+      list.push({ start: a, count: b - a, sphere: box.getBoundingSphere(new THREE.Sphere()), gap: world ? Math.sqrt(2 * half * deep / N) : gap / (b - a) * asp / per });
+    }
+    const tex = (p, flat) => { if (!p) return null; const t = new THREE.Texture(p.im); if (flat) { t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; } t.colorSpace = THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 4; t.needsUpdate = true; return t; };
+    loaded[key].data = { pos: new THREE.BufferAttribute(pos, 3), col: new THREE.BufferAttribute(col, 4, true), list, n, worldGap: Math.sqrt(2 * half * deep / N), frontGap: asp / cols, ground: tex(under), sky: tex(sky, true) };
+  })();
 }
-const inner = key => PAINTINGS[key].gate.to;
-const outer = key => Object.keys(PAINTINGS).find(k => inner(k) === key);
+const BOXDEEP = 3;
+const fold = (x, a, b) => { const w = b - a, t = (((x - a) % (2 * w)) + 2 * w) % (2 * w); return a + (t < w ? t : 2 * w - t); };
+// Where in the painting a spot on the ground is. Past the frame, the ground repeats in mirror image.
+function groundUV(A, x, z) {
+  const near = A.H / (1 - A.vh) * 1.02, far = A.H / (A.groundTop + 0.012 - A.vh);
+  const d = z < near ? fold(z, near, Math.min(far, near * 3)) : fold(z, near, far);
+  let u = x / d / A.aspect; const b = Math.min(1, Math.max(0, Math.abs(u) - 0.5) * 2) / (1 + z * z * 0.004);
+  u += b * (0.16 * Math.sin(z * 1.3 + x * 0.6) + 0.12 * Math.sin(x * 1.1 - z * 0.5));
+  return [fold(u + 0.5, 0.01, 0.99), A.vh + A.H / d];
+}
 
-const walk = { on: false, key: START, depth: 0, pos: new THREE.Vector3(), yaw: 0, pitch: 0, look: new THREE.Vector2(), lookTo: new THREE.Vector2(),
-  speed: 0, side: 0, push: 0, keys: {}, still: 0, intro: 0, seen: null };
+const GLSL_FOLD = `float fold(float x, float a, float b) { float w = b - a, t = mod(x - a, 2.0 * w); return a + (t < w ? t : 2.0 * w - t); }
+  float bend(float u, float x, float z) { float b = min(1.0, max(0.0, abs(u) - 0.5) * 2.0) / (1.0 + z * z * 0.004); return u + b * (0.16 * sin(z * 1.3 + x * 0.6) + 0.12 * sin(x * 1.1 - z * 0.5)); }
+  float hash(vec3 p) { p = fract(p * vec3(443.897, 441.423, 437.195)); p += dot(p, p.yzx + 19.19); return fract((p.x + p.y) * p.z); }`;
+const shared = { time: { value: 0 }, px: { value: 1 }, least: { value: 1.5 }, most: { value: 5 } };
+const VERT = `
+  attribute vec4 tint; uniform float px, least, most, pass, passes, frontGap, worldGap, show, fray, asp, vh, time, holeDeep, holeAspect; uniform mat4 toHole; varying vec3 vC; varying float vS;
+  ${GLSL_FOLD}
+  void main() {
+    int f = int(tint.a * 255.0 + 0.5); bool ground = (f / 2) - (f / 4) * 2 == 1, water = f == 3, world = f == 6, back = f == 8;
+    vec3 P = position; float h = hash(position * 3.7);
+    // Spacing between neighbors. Up close, each point is drawn several times, spread into the space around it.
+    float gap = world ? worldGap : max(0.2, -position.z) * frontGap * (back ? 1.8 : 1.0);
+    if (pass > 0.5) { vec3 j = vec3(hash(position * 5.1 + pass), hash(position * 7.3 + pass * 2.0), hash(position * 9.7 + pass * 3.0)) - 0.5; P += j * gap * (ground || world ? vec3(1.3, 0.0, 1.3) : vec3(1.2)); }
+    if (water) P.y += 0.012 * sin(P.x * 3.0 + time * 1.2) * sin(P.z * 2.3 - time * 0.9);
+    vec4 e = modelViewMatrix * vec4(P, 1.0);
+    gl_Position = projectionMatrix * e;
+    float s = gap * length(modelMatrix[1].xyz) * px / max(-e.z, 0.01) / sqrt(passes) * 1.25;
+    gl_PointSize = clamp(s > most ? most * pow(most / s, 0.7) : s, least, most); vS = gl_PointSize;
+    vC = tint.rgb * (0.94 + 0.12 * hash(position * 2.3 + pass));
+    bool gone = h > show || (!ground && !world && s > most * 2.5 && fract(h * 57.3) > pow(most * 2.5 / s, 1.4)); // right overhead, branches thin out
+    if (fray > 0.0 && !world) { // no straight edges: the picture's border breaks up into its own leaves
+      vec2 q = vec2(P.x / -P.z / asp + 0.5, vh + P.y / P.z); float e = min(min(q.x, 1.0 - q.x) * asp, min(q.y + 0.02, 1.2 - q.y)), arch = 0.72 - length(vec2((q.x - 0.5) * 0.95, max(0.0, 0.42 - q.y) * 1.25)); e = min(e, arch);
+      float wave = 0.5 + 0.25 * sin(q.x * 31.0 + sin(q.y * 23.0) * 2.0) + 0.25 * sin(q.y * 37.0 + q.x * 11.0);
+      if (e < fray * (0.25 * wave + 0.75 * wave * h)) gone = true;
+    }
+    if (holeDeep > 0.0) { vec3 c = (toHole * vec4(P, 1.0)).xyz; if (c.z < -0.9 && c.z > -holeDeep && abs(c.x) < -c.z * holeAspect * 0.5) gone = true; }
+    if (gone) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+  }`;
+const FRAG = `varying vec3 vC; varying float vS; void main() { if (vS > 2.5) { vec2 c = gl_PointCoord - 0.5; if (dot(c, c) > 0.25) discard; } gl_FragColor = vec4(vC, 1.0); }`;
+// Under the ground points: the same painted ground, darker, as a solid surface. Behind everything: the painted sky.
+const groundMat = () => new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { map: { value: null }, A: { value: new THREE.Vector4() }, asp: { value: 1 }, show: { value: 1 }, patch_: { value: 0 }, toHole: { value: new THREE.Matrix4() }, holeDeep: { value: 0 }, holeAspect: { value: 1 } },
+  vertexShader: `varying vec3 vP; void main() { vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: `uniform sampler2D map; uniform vec4 A; uniform float asp, show, patch_, holeDeep, holeAspect; uniform mat4 toHole; varying vec3 vP; ${GLSL_FOLD}
+    void main() {
+      float vh = A.x, H = A.y, top = A.z, z = -vP.z, near = H / (1.0 - vh) * 1.02, far = H / (top + 0.012 - vh);
+      float d = z < near ? fold(z, near, min(far, near * 3.0)) : fold(z, near, far), u = fold(bend(vP.x / d / asp, vP.x, z) + 0.5, 0.01, 0.99), v = vh + H / d;
+      float h = hash(floor(vP * 28.0) * 0.137 + 1.3);
+      if (h > show) discard;
+      if (patch_ > 0.0) { float e = min(0.5 * asp * z - abs(vP.x), min(z - 0.9, patch_ - z)); if (e < h * 0.5) discard; }
+      if (holeDeep > 0.0) { vec3 c = (toHole * vec4(vP, 1.0)).xyz; if (min(0.5 * holeAspect * -c.z - abs(c.x), min(-c.z - 0.9, holeDeep - -c.z)) > 0.5) discard; }
+      float w = max(1.0, z) / H / asp / 900.0; vec3 c = vec3(0.0);
+      for (int i = -3; i <= 3; i++) { float n = float(i), di = z < near ? d : fold(z * (1.0 + 0.09 * n * smoothstep(5.0, 20.0, z)), near, far); c += texture2D(map, vec2(fold(u + n * w, 0.01, 0.99), 1.0 - (vh + H / di - top) / (1.0 - top))).rgb; }
+      gl_FragColor = vec4(c / 7.0 * 0.78, 1.0);
+    }` });
+const skyMat = () => new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { map: { value: null }, A: { value: new THREE.Vector4() }, show: { value: 1 }, turn: { value: 0 }, px: shared.px, high: { value: new THREE.Vector4() } },
+  vertexShader: `varying vec3 vD; void main() { vD = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.0); gl_Position = p.xyww; gl_Position.z *= 0.99999; }`,
+  fragmentShader: `uniform sampler2D map; uniform vec4 A, high; uniform float show, turn, px; varying vec3 vD; ${GLSL_FOLD}
+    void main() {
+      // Drawn as points too: every small cell of sky takes one color.
+      vec3 d = normalize(vD); float c = cos(turn), s = sin(turn); d = vec3(d.x * c - d.z * s, d.y, d.x * s + d.z * c);
+      float vh = A.x, end = A.y, asp = A.z, az = atan(d.x, -d.z), a0 = atan(asp * 0.5), aa = clamp(az, -a0, a0), r = length(d.xz) * cos(aa);
+      vec2 uv = vec2(0.5 + tan(aa) / asp + (az - aa) / (asp * cos(a0) * cos(a0)), vh - d.y / max(r, 0.05));
+      float b = min(abs(az - aa), 1.5); uv += b * vec2(0.04 * sin(uv.y * 5.0 + az), -0.12 * abs(sin(az * 1.7 + 1.0))) * smoothstep(0.0, 0.25, vh - uv.y); // past the frame, warped so it doesn't mirror
+      vec2 cell = vec2(1.0 / asp, 1.0) * 2.6 / px, k = floor(uv / cell); float h = hash(vec3(k, 1.0) * 0.0173);
+      uv = (k + 0.2 + 0.6 * vec2(h, fract(h * 91.7))) * cell;
+      if (hash(vec3(k, 5.0) * 0.0171) > show) discard;
+      uv = vec2(fold(uv.x, 0.004, 0.996), uv.y < 0.0 ? fold(uv.y, 0.0, end * 0.6) : min(uv.y, end - 0.004));
+      gl_FragColor = vec4(texture2D(map, vec2(uv.x, 1.0 - uv.y / end)).rgb * (0.95 + 0.1 * h), 1.0);
+      if (fract(h * 37.7) < high.a * smoothstep(0.06, -0.45, vh - d.y / max(r, 0.05))) gl_FragColor.rgb = high.rgb * (0.85 + 0.3 * fract(h * 11.3)); // overhead
+    }` });
+const dome = new THREE.SphereGeometry(1, 48, 32), disc = new THREE.PlaneGeometry(400, 400).rotateX(-Math.PI / 2);
+const PASSES = 4;
+const slots = [0, 1, 2, 3].map(() => {
+  const u = { ...shared, frontGap: { value: 0 }, worldGap: { value: 0 }, show: { value: 1 }, fray: { value: 0 }, asp: { value: 1 }, vh: { value: 0 }, passes: { value: 1 }, toHole: { value: new THREE.Matrix4() }, holeDeep: { value: 0 }, holeAspect: { value: 1 } };
+  // One material for each number of repeats and each repeat.
+  const mats = []; for (let m = 1; m <= PASSES; m++) for (let p = 0; p < m; p++) mats.push(new THREE.ShaderMaterial({ uniforms: { ...u, pass: { value: p }, passes: { value: m } }, vertexShader: VERT, fragmentShader: FRAG }));
+  const pts = new THREE.Points(new THREE.BufferGeometry(), mats), ground = new THREE.Mesh(disc, groundMat()), sky = new THREE.Mesh(dome, skyMat());
+  for (const o of [pts, ground, sky]) { o.frustumCulled = false; o.matrixAutoUpdate = false; o.visible = false; atlasScene.add(o); }
+  sky.renderOrder = -2; ground.renderOrder = 1;
+  return { u, pts, ground, sky };
+});
+const matIndex = (m, p) => m * (m - 1) / 2 + p;
+
+// The step from one painting's space into the space of the one inside it.
+function stepIn(key) {
+  const { inside: I, scale } = PAINTINGS[key], b = PAINTINGS[I.to], s = b.scale / scale;
+  return new THREE.Matrix4().compose(new THREE.Vector3(I.x, -ASSETS[key].H + ASSETS[I.to].H * s, I.z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), I.turn * Math.PI / 180), new THREE.Vector3(s, s, s));
+}
+const inner = key => PAINTINGS[key].inside.to, outer = key => Object.keys(PAINTINGS).find(k => inner(k) === key);
+const hasSky = key => !!ASSETS[key].sky;
+
+const walk = { on: false, key: START, depth: 0, pos: new THREE.Vector3(), yaw: 0, pitch: 0, look: new THREE.Vector2(), lookTo: new THREE.Vector2(), speed: 0, side: 0, push: 0, keys: {}, intro: 0, seen: null, drawn: 0 };
+// How far you are from the outer painting into the inner one, 0 to 1, by distance to the inner one's middle.
+function crossing(key, p) {
+  const m = new THREE.Vector3(0, 0, inner(key) === 'hay' ? -5 : -2.6).applyMatrix4(stepIn(key)), s = PAINTINGS[key].scale, d = Math.hypot(p.x - m.x, p.z - m.z) * s;
+  const [r0, r1] = inner(key) === 'ophelia' ? [2.2, 6] : inner(key) === 'dame' ? [3.4, 5.6] : [6, 10];
+  return 1 - THREE.MathUtils.smoothstep(d, r0, r1);
+}
 
 function drawAtlas(t) {
-  const cam = new THREE.Matrix4().compose(walk.pos, new THREE.Quaternion().setFromEuler(new THREE.Euler(walk.pitch + walk.look.y * 0.35, walk.yaw - walk.look.x * 0.55, 0, 'YXZ')), new THREE.Vector3(1, 1, 1));
-  eye.matrixAutoUpdate = false; eye.matrix.copy(cam); eye.matrixWorldNeedsUpdate = true;
-  const px = innerHeight * renderer.getPixelRatio() / 2 / Math.tan(THREE.MathUtils.degToRad(eye.fov / 2));
-  let key = walk.key; const m = new THREE.Matrix4();
-  const place = { 0: [key, m.clone()] };
-  if (walk.depth > 0) { const o = outer(key); place[-1] = [o, gateOf(o).matrix.clone().invert()]; }
-  for (const l of [1]) { m.multiply(gateOf(key).matrix); key = inner(key); place[l] = [key, m.clone()]; }
-  const toNext = gateOf(walk.key).station.distanceTo(walk.pos);
-  for (const s of slots) {
-    const p = place[s.level], D = p && loaded[p[0]]?.data; s.pts.visible = !!D;
-    if (!p) continue; if (!D) { load(p[0]); continue; }
-    const u = s.u, G = gateOf(p[0]), half = new THREE.Vector2(HALF * aspectOf(G.to), HALF);
-    s.pts.geometry = D.g; s.pts.matrix.copy(p[1]); s.pts.matrixWorldNeedsUpdate = true;
-    // Distant and left-behind paintings are drawn with fewer, larger points.
-    const near = THREE.MathUtils.clamp(1 - toNext / 9, 0, 1), frac = { '-1': 0.45, 0: 1 - 0.4 * near, 1: 0.3 + 0.7 * near }[s.level];
-    D.g.setDrawRange(0, D.n); s.count = Math.floor(D.n * frac * quality);
-    u.map.value = D.map; u.backMap.value = D.backMap; u.grid.value.copy(D.grid); u.aspect.value = D.aspect; u.px.value = px; u.cap.value = innerHeight * renderer.getPixelRatio() * 0.055; u.time.value = t / 1000; u.thin.value = (1.4 - 0.4 * frac * quality) / Math.sqrt(frac * quality);
-    const wake = THREE.MathUtils.smoothstep(-walk.pos.z, 0.5, 4.5);
-    u.show.value = s.level === 1 ? wake * 1.001 : walk.depth === 0 && s.level === 0 ? ease(walk.intro) * 1.001 : 1;
-    if (s.level === 1 && wake === 0) { s.pts.visible = false; continue; }
-    u.own.value = s.level < 0 ? 1 : s.level === 0 ? wake : 0;
-    u.moved.value = Math.min(1, Math.abs(walk.speed));
-    const toLocal = p[1].clone().invert(), e = walk.pos.clone().applyMatrix4(toLocal); u.eyeL.value.copy(e);
-    u.toGate.value.copy(G.matrix).invert(); u.gateHalf.value.copy(half);
-    const mid = 9; u.gateAt.value.set(0, 0, -mid).applyMatrix4(G.matrix); u.gateR.value.copy(half).multiplyScalar(mid * G.scale * 0.95);
-    const d = e.distanceTo(G.station), into = Math.max(0, -e.z);
-    u.open.value = s.level < 0 ? THREE.MathUtils.smoothstep(u.gateAt.value.distanceTo(e), 0, G.scale * mid)
-      : 0.1 * THREE.MathUtils.smoothstep(into, 0.6, 3.5) + 0.9 * (1 - THREE.MathUtils.smoothstep(d, G.scale * 2, G.z * 0.62)) * (into > 0 ? 1 : 0);
-    s.pts.onBeforeRender = () => { D.g.setDrawRange(0, s.count); };
+  const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(walk.pitch + walk.look.y * 0.35, walk.yaw - walk.look.x * 0.5, 0, 'YXZ'));
+  eye.matrixAutoUpdate = false; eye.matrix.compose(walk.pos, q, new THREE.Vector3(1, 1, 1)); eye.matrixWorldNeedsUpdate = true; eye.updateMatrixWorld(true); eye.matrixWorldInverse.copy(eye.matrixWorld).invert();
+  const ratio = renderer.getPixelRatio(), px = innerHeight * ratio / 2 / Math.tan(THREE.MathUtils.degToRad(eye.fov / 2));
+  shared.px.value = px; shared.time.value = t / 1000; shared.least.value = Math.max(1.5, ratio * 0.85) / Math.sqrt(quality); shared.most.value = 2.7 * ratio / Math.sqrt(quality);
+  // Which paintings to draw around the one you are in, how solid each is, and whose sky it is.
+  const k = walk.key, I = new THREE.Matrix4(), down = crossing(k, walk.pos), show = [], intro = ease(walk.intro);
+  let up = 1; const back = walk.depth ? stepIn(outer(k)).invert() : null;
+  if (back) up = crossing(outer(k), walk.pos.clone().applyMatrix4(back.clone().invert()));
+  const kid = inner(k);
+  show.push({ key: k, m: I, core: walk.depth ? 1 : intro, sky: hasSky(k) ? (walk.depth ? up : intro) : 0 });
+  show.push({ key: kid, m: stepIn(k), core: hasSky(kid) && kid === 'hay' ? down : 1, sky: hasSky(kid) ? down : 0 });
+  if (back) {
+    const o = outer(k), fade = hasSky(k) ? 1 - up : 1;
+    show.push({ key: o, m: back, core: hasSky(k) ? Math.min(1, fade * 2) : 1, sky: hasSky(o) ? (hasSky(k) ? +(fade > 0) : 1) : 0 });
+    if (walk.depth > 1 && !hasSky(o)) show.push({ key: outer(o), m: back.clone().multiply(stepIn(outer(o)).invert()), core: hasSky(k) ? fade : 1, sky: hasSky(k) ? +(fade > 0) : 1 });
   }
-  // Behind everything: black at the start, then the painting's own darkness.
-  bg.lerpColors(BLACK, tint.setHex(PAINTINGS[walk.key].shade), walk.depth ? 1 : THREE.MathUtils.smoothstep(-walk.pos.z, 1, 7));
-  shade.lerp(bg, 0.06); renderer.setClearColor(shade); renderer.render(atlasScene, eye); renderer.setClearColor(0x000000);
+  show.sort((a, b) => b.sky - a.sky); // the fuller sky first, the arriving one stippled over it
+  const view = new THREE.Matrix4(), frustum = new THREE.Frustum(), e = new THREE.Vector3(), sph = new THREE.Sphere(); let drawn = 0;
+  slots.forEach((s, i) => {
+    const w = show[i], D = w && loaded[w.key]?.data; s.pts.visible = s.ground.visible = s.sky.visible = false;
+    if (!w) return; if (w.core <= 0 && w.sky <= 0) return; if (!D) { load(w.key); return; }
+    const A = ASSETS[w.key], scale = w.m.getMaxScaleOnAxis(), u = s.u;
+    if (s.key !== w.key) { s.key = w.key; s.pts.geometry = new THREE.BufferGeometry(); s.pts.geometry.setAttribute('position', D.pos); s.pts.geometry.setAttribute('tint', D.col); }
+    for (const o of [s.pts, s.ground]) { o.matrix.copy(w.m); o.matrixWorldNeedsUpdate = true; }
+    // An inner painting owns the space it stands in.
+    const child = inner(w.key), hole = PAINTINGS[child].deep && w.core > 0 ? PAINTINGS[child].deep : 0;
+    u.show.value = w.core; u.asp.value = A.aspect; u.vh.value = A.vh; u.fray.value = w.key === START ? 0 : 0.16; u.frontGap.value = D.frontGap; u.worldGap.value = D.worldGap; u.holeDeep.value = hole; u.holeAspect.value = ASSETS[child].aspect; u.toHole.value.copy(stepIn(w.key)).invert();
+    view.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse).multiply(w.m); frustum.setFromProjectionMatrix(view); e.copy(walk.pos).applyMatrix4(w.m.clone().invert());
+    const g = s.pts.geometry; g.groups.length = 0; s.pts.visible = w.core > 0;
+    for (const T of D.list) {
+      sph.copy(T.sphere); sph.radius += 0.1; if (!frustum.intersectsSphere(sph)) continue;
+      const d = Math.max(0.35, e.distanceTo(T.sphere.center) - T.sphere.radius * 0.8), p = T.gap * px / d, want = shared.least.value * 0.8;
+      if (p < want) { const c = Math.ceil(T.count * (p / want) ** 2); g.groups.push({ start: T.start, count: c, materialIndex: 0 }); drawn += c; }
+      else { const m = Math.min(quality < 0.6 ? 2 : PASSES, Math.max(1, Math.ceil((p / shared.most.value) ** 2))); for (let r = 0; r < m; r++) { g.groups.push({ start: T.start, count: T.count, materialIndex: matIndex(m, r) }); drawn += T.count; } }
+    }
+    const G = s.ground.material.uniforms; s.ground.position.y = 0; s.ground.matrix.multiply(new THREE.Matrix4().makeTranslation(0, -A.H - 0.015 + (w.sky < 1 && w.sky > 0 ? 0.006 : 0), 0));
+    const own = hasSky(w.key) ? w.sky : w.core; s.ground.visible = own > 0; s.ground.renderOrder = hasSky(w.key) ? 1 : 0;
+    G.map.value = D.ground; G.A.value.set(A.vh, A.H, A.groundTop, 0); G.asp.value = A.aspect; G.show.value = own >= 1 ? 2 : own; G.patch_.value = hasSky(w.key) ? 0 : PAINTINGS[w.key].deep;
+    G.holeDeep.value = hole; G.holeAspect.value = ASSETS[child].aspect; G.toHole.value.copy(u.toHole.value).multiply(new THREE.Matrix4().makeTranslation(0, -A.H - 0.015, 0));
+    if (D.sky && w.sky > 0) {
+      s.sky.visible = true; s.sky.renderOrder = -4 + i; const S = s.sky.material.uniforms; S.map.value = D.sky; S.A.value.set(A.vh, A.skyEnd, A.aspect, 0); S.show.value = w.sky >= 1 ? 2 : w.sky;
+      S.high.value.fromArray(PAINTINGS[w.key].high || [0, 0, 0, 0]); S.turn.value = Math.atan2(-w.m.elements[8], w.m.elements[0]) * -1;
+    }
+  });
+  walk.drawn = drawn;
+  renderer.render(atlasScene, eye);
 }
-const BLACK = new THREE.Color(0), bg = new THREE.Color(), tint = new THREE.Color(), shade = new THREE.Color(0);
 
 const ease = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
 function moveAtlas(t, dt) {
   const K = walk.keys, on = (...k) => k.some(x => K[x]);
-  const drive = (on('w', 'arrowup') ? 1 : 0) - (on('s', 'arrowdown') ? 1 : 0) + walk.push, strafe = (on('d') ? 1 : 0) - (on('a') ? 1 : 0), turn = (on('arrowleft') ? 1 : 0) - (on('arrowright') ? 1 : 0);
-  walk.push *= Math.exp(-dt * 2.2);
-  walk.speed += (THREE.MathUtils.clamp(drive, -1.6, 1.6) - walk.speed) * (1 - Math.exp(-dt * 4));
-  walk.side += (strafe - walk.side) * (1 - Math.exp(-dt * 4));
-  walk.yaw += turn * dt * 0.9;
-  walk.look.lerp(walk.lookTo, 1 - Math.exp(-dt * 5));
-  const busy = Math.abs(drive) + Math.abs(strafe) + Math.abs(turn) > 0.04; walk.still = busy ? 0 : walk.still + dt;
+  const drive = (on('w', 'arrowup') ? 1 : 0) - (on('s', 'arrowdown') ? 1 : 0) + walk.push, strafe = (on('d') ? 1 : 0) - (on('a') ? 1 : 0), turn = (on('arrowleft', 'q') ? 1 : 0) - (on('arrowright', 'e') ? 1 : 0);
+  walk.push *= Math.exp(-dt * 2.5);
+  const settle = 1 - Math.exp(-dt * 7);
+  walk.speed += (THREE.MathUtils.clamp(drive, -1.6, 1.6) - walk.speed) * settle; walk.side += (strafe - walk.side) * settle;
+  // With the pointer free, looking toward the edge of the window keeps you turning.
+  const lx = walk.look.x, edge = document.pointerLockElement ? 0 : Math.sign(lx) * Math.max(0, Math.abs(lx) - 0.35) / 0.65;
+  walk.yaw += (turn * 1.5 - edge * 1.5) * dt; walk.look.lerp(walk.lookTo, 1 - Math.exp(-dt * 8));
+  const h = walk.yaw - walk.look.x * 0.5, pace = 3.1 * (on('shift') ? 2 : 1) / PAINTINGS[walk.key].scale * dt, p = walk.pos;
+  p.x += (-Math.sin(h) * walk.speed + Math.cos(h) * walk.side) * pace; p.z += (-Math.cos(h) * walk.speed - Math.sin(h) * walk.side) * pace;
+  const far = Math.hypot(p.x, p.z), roam = PAINTINGS[walk.key].roam; if (far > roam) { p.x *= roam / far; p.z *= roam / far; }
 
-  const G = gateOf(walk.key), d = G.station.distanceTo(walk.pos);
-  // Near a gate, steps shorten to match the smaller world inside it.
-  const pace = (slow < 1 ? 1.1 : 1.7) * THREE.MathUtils.clamp(d / 4, G.scale, 1);
-  const heading = walk.yaw - walk.look.x * 0.55, fx = -Math.sin(heading), fz = -Math.cos(heading);
-  walk.pos.x += (fx * walk.speed - fz * walk.side) * pace * dt; walk.pos.z += (fz * walk.speed + fx * walk.side) * pace * dt;
-  // A light hand on the shoulder: walking roughly at the gap turns you into it.
-  if (walk.speed > 0.1 && walk.pos.z > G.station.z) {
-    const want = Math.atan2(-(G.station.x - walk.pos.x), -(G.station.z - walk.pos.z)), off = want - heading;
-    if (Math.abs(off) < 0.7) walk.yaw += off * dt * 0.55 * Math.min(1, walk.speed);
-  }
-  const reach = Math.max(1, 0.5 * aspectOf(walk.key) * Math.max(3, -walk.pos.z));
-  walk.pos.x = THREE.MathUtils.clamp(walk.pos.x, -reach, reach); walk.pos.z = THREE.MathUtils.clamp(walk.pos.z, -30, walk.depth ? 3 : 1.2);
-  walk.pos.y += (G.station.y * ease(-walk.pos.z / G.z) - walk.pos.y) * (1 - Math.exp(-dt * 6));
+  // Whose space you are in changes halfway across. Nothing moves; only the numbers do.
+  if (crossing(walk.key, p) > 0.5 && loaded[inner(walk.key)]?.data) { const m = stepIn(walk.key); walk.yaw -= PAINTINGS[walk.key].inside.turn * Math.PI / 180; p.applyMatrix4(m.invert()); walk.key = inner(walk.key); walk.depth++; }
+  else if (walk.depth) { const o = outer(walk.key), m = stepIn(o), w = p.clone().applyMatrix4(m); if (crossing(o, w) < 0.45) { p.copy(w); walk.yaw += PAINTINGS[o].inside.turn * Math.PI / 180; walk.key = o; walk.depth--; } }
+  // You start at the painter's eye and come down to walking height.
+  const A = ASSETS[walk.key], s = PAINTINGS[walk.key].scale, r = Math.hypot(p.x, p.z) * s, stand = -A.H + THREE.MathUtils.lerp(A.H, TALL / s, ease((r - 0.4) / 5));
+  p.y += (stand - p.y) * (walk.fresh ? 1 : 1 - Math.exp(-dt * 4)); walk.fresh = false;
 
-  // Crossing: once you pass the inner painting's station, its space becomes yours, and the count starts again.
-  const inn = walk.pos.clone().applyMatrix4(G.matrix.clone().invert());
-  if (inn.z < 0 && inn.z > -8 && Math.abs(inn.x) < 5 && loaded[G.to]?.data) {
-    const turnBy = Math.atan2(-G.station.x, -G.station.z);
-    walk.pos.copy(inn); walk.yaw -= turnBy; walk.key = G.to; walk.depth++; walk.speed *= 1;
-  } else if (walk.depth > 0 && walk.pos.z > 0.05) {
-    const o = outer(walk.key), H = gateOf(o);
-    walk.pos.applyMatrix4(H.matrix); walk.yaw += Math.atan2(-H.station.x, -H.station.z); walk.key = o; walk.depth--;
-  }
-  // Pause near a station and you settle onto it: the points fall into line and it is the painting.
-  if (walk.still > 0.8 && walk.pos.length() < 1.3) {
-    const k = 1 - Math.exp(-dt * 1.5); walk.pos.multiplyScalar(1 - k); walk.yaw = Math.atan2(Math.sin(walk.yaw), Math.cos(walk.yaw)) * (1 - k); walk.pitch *= 1 - k;
-  }
   load(walk.key); load(inner(walk.key));
   if (loaded[walk.key]?.data) walk.intro = Math.min(1, walk.intro + dt / 2.4);
-
-  const atStation = walk.pos.length() < 2.5;
-  if (atStation && walk.seen !== walk.key + walk.depth) {
-    walk.seen = walk.key + walk.depth; const P = PAINTINGS[walk.key];
-    $('caption').replaceChildren(P.title, Object.assign(document.createElement('span'), { textContent: P.by }));
-  }
-  $('caption').style.opacity = atStation && loaded[walk.key]?.data ? 1 : 0;
-  if (-walk.pos.z > 2 || walk.depth) $('hint').style.opacity = 0;
+  const near = r < 1.6 && loaded[walk.key]?.data;
+  if (near && walk.seen !== walk.key + walk.depth) { walk.seen = walk.key + walk.depth; const P = PAINTINGS[walk.key]; $('caption').replaceChildren(P.title, Object.assign(document.createElement('span'), { textContent: P.by })); }
+  $('caption').style.opacity = near ? 1 : 0;
+  if (r > 5 || walk.depth) $('hint').style.opacity = 0;
 }
 
 // Slower machines get fewer, larger points and fewer pixels, until it runs smoothly.
 let quality = 1, slowFor = 0;
+const sharp = () => Math.min(2, devicePixelRatio || 1);
 function adapt(ms) {
   slowFor = ms > 30 ? slowFor + 1 : Math.max(0, slowFor - 0.5);
-  if (slowFor > 14 && quality > 0.2) { quality *= 0.65; slowFor = 0; renderer.setPixelRatio(Math.max(1, 2 * Math.sqrt(quality))); }
+  if (slowFor > 14 && quality > 0.3) { quality *= 0.65; slowFor = 0; renderer.setPixelRatio(Math.max(1, sharp() * Math.sqrt(quality))); }
 }
-
 function fitAtlas() {
   eye.aspect = innerWidth / innerHeight;
-  const half = Math.min(Math.max(HALF / 0.93, HALF * 1.46 / 0.96 / eye.aspect), 0.9);
+  // The whole painting fits the window from the painter's spot. Its eye level is not mid-frame, so the lens is shifted to match.
+  const half = Math.min(Math.max(0.5 / 0.93, 0.5 * 1.46 / 0.96 / eye.aspect), 0.9);
   eye.fov = THREE.MathUtils.radToDeg(Math.atan(half)) * 2; eye.updateProjectionMatrix();
 }
 $('leave').onclick = () => { location.hash = ''; };
-if (matchMedia('(pointer: coarse)').matches) $('hint').textContent = 'hold to walk, drag to look';
-addEventListener('wheel', e => { if (walk.on) walk.push = THREE.MathUtils.clamp(walk.push + THREE.MathUtils.clamp(e.deltaY * (e.deltaMode ? 24 : 1), -120, 120) * 0.004, -1.5, 1.5); }, { passive: true });
+const touch = matchMedia('(pointer: coarse)').matches;
+$('hint').textContent = touch ? 'hold to walk, drag to look' : 'click, then WASD and mouse';
+addEventListener('wheel', e => { if (walk.on) walk.push = THREE.MathUtils.clamp(walk.push + THREE.MathUtils.clamp(e.deltaY * (e.deltaMode ? 24 : 1), -120, 120) * 0.005, -1.5, 1.5); }, { passive: true });
 let hold = null;
-addEventListener('pointerdown', e => { if (walk.on && !e.target.closest('a, button')) hold = { x: e.clientX, y: e.clientY, yaw: walk.yaw, pitch: walk.pitch, touch: e.pointerType !== 'mouse' }; });
+addEventListener('pointerdown', e => {
+  if (!walk.on || mode !== 'atlas' || e.target.closest('a, button')) return;
+  if (e.pointerType === 'mouse') { if (!document.pointerLockElement) try { renderer.domElement.requestPointerLock()?.catch?.(() => {}); } catch {} }
+  else hold = { x: e.clientX, y: e.clientY, yaw: walk.yaw, pitch: walk.pitch };
+});
+document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement) { walk.yaw -= walk.look.x * 0.5; walk.pitch += walk.look.y * 0.35; } walk.look.set(0, 0); walk.lookTo.set(0, 0); });
 addEventListener('pointermove', e => {
   if (!walk.on) return;
-  if (e.pointerType === 'mouse') walk.lookTo.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2);
-  if (hold?.touch) { walk.yaw = hold.yaw + (e.clientX - hold.x) / innerWidth * 1.6; walk.pitch = THREE.MathUtils.clamp(hold.pitch + (e.clientY - hold.y) / innerHeight * 0.9, -0.6, 0.6); }
+  if (document.pointerLockElement) { walk.yaw -= e.movementX * 0.0022; walk.pitch = THREE.MathUtils.clamp(walk.pitch - e.movementY * 0.0022, -1.3, 1.3); }
+  else if (e.pointerType === 'mouse') walk.lookTo.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2);
+  if (hold) { walk.yaw = hold.yaw + (e.clientX - hold.x) / innerWidth * 2.4; walk.pitch = THREE.MathUtils.clamp(hold.pitch + (e.clientY - hold.y) / innerHeight * 1.2, -1, 1); }
 });
+document.addEventListener('pointerleave', () => walk.lookTo.set(0, 0));
 for (const n of ['pointerup', 'pointercancel', 'blur']) addEventListener(n, () => { hold = null; if (n === 'blur') walk.keys = {}; });
 addEventListener('keydown', e => {
   if (!walk.on) return;
-  if (e.key === 'Escape') location.hash = '';
+  if (e.key === 'Escape') { if (!document.pointerLockElement) location.hash = ''; return; }
   if (!e.metaKey && !e.ctrlKey) walk.keys[e.key.toLowerCase()] = true;
 });
 addEventListener('keyup', e => { delete walk.keys[e.key.toLowerCase()]; });
@@ -604,8 +712,8 @@ let mode = 'spot'; const atlas = walk;
 function route() {
   if (location.hash === '#atlas') {
     load(START);
-    if (!walk.on) Object.assign(walk, { on: true, key: START, depth: 0, yaw: 0, pitch: 0, speed: 0, side: 0, push: 0, keys: {}, still: 0, intro: 0, seen: null }), walk.pos.set(0, 0, 0), walk.look.set(0, 0), walk.lookTo.set(0, 0), $('hint').style.opacity = 1;
-  } else if (walk.on) { walk.on = false; mode = 'spot'; dim = 0; pointerOn = false; aim.set(0, 0); renderer.setPixelRatio(2); quality = 1; slowFor = 0; document.body.className = ''; }
+    if (!walk.on) Object.assign(walk, { on: true, key: START, depth: 0, yaw: 0, pitch: 0, speed: 0, side: 0, push: 0, keys: {}, intro: 0, seen: null, fresh: true }), walk.pos.set(0, 0, 0), walk.look.set(0, 0), walk.lookTo.set(0, 0), $('hint').style.opacity = 1;
+  } else if (walk.on) { walk.on = false; document.exitPointerLock?.(); mode = 'spot'; dim = 0; pointerOn = false; aim.set(0, 0); renderer.setPixelRatio(2); quality = 1; slowFor = 0; document.body.className = ''; }
 }
 addEventListener('hashchange', route);
 fitAtlas(); route();
@@ -617,7 +725,7 @@ function loop(t) {
   if (mode === 'atlas' && walk.intro > 0.2 && ms < 2000) adapt(ms);
   if (walk.on && mode === 'spot') { // the light closes, then the painting gathers out of the dark
     dim = Math.max(0, dim - dt / 0.7);
-    if (dim === 0) { mode = 'atlas'; document.body.className = 'in-atlas'; document.body.style.cursor = ''; }
+    if (dim === 0) { mode = 'atlas'; renderer.setPixelRatio(sharp()); document.body.className = 'in-atlas'; document.body.style.cursor = ''; }
   } else if (!walk.on && dim < 1) dim = Math.min(1, dim + dt / 0.9);
   if (mode === 'atlas') { if (hold) walk.push = Math.max(walk.push, 1); moveAtlas(t, dt); drawAtlas(t); } else frame(t);
   requestAnimationFrame(loop);
@@ -626,9 +734,9 @@ requestAnimationFrame(loop);
 
 // For testing.
 window.__still = (t, nx, ny) => { running = false; pointerOn = true; aimGoal.set(nx, ny); aim.copy(aimGoal); lastMove = performance.now(); frame(t); };
-window.__walk = async steps => { running = false; walk.on = true; mode = 'atlas'; document.body.className = 'in-atlas'; await Promise.all(Object.keys(PAINTINGS).map(load)); fitAtlas(); walk.intro = 1; walk.sim ??= 0;
-  for (const [n, keys, lx] of steps) { walk.keys = Object.fromEntries([...keys].map(k => [k, true])); walk.lookTo.x = walk.look.x = lx || 0; for (let i = 0; i < n; i++) moveAtlas(walk.sim += 33, 0.033); }
-  drawAtlas(walk.sim); return [walk.key, walk.depth, ...walk.pos.toArray().map(v => +v.toFixed(2)), +walk.yaw.toFixed(2)]; };
+window.__cam = async (key, depth, x, z, yaw, pitch = 0, steps = 0) => { running = false; walk.on = true; mode = 'atlas'; renderer.setPixelRatio(sharp()); document.body.className = 'in-atlas'; await Promise.all(Object.keys(PAINTINGS).map(load)); fitAtlas();
+  Object.assign(walk, { key, depth, yaw: yaw * Math.PI / 180, pitch, intro: 1, fresh: true, speed: 0, side: 0 }); walk.pos.set(x, 0, z); walk.keys = {}; moveAtlas(0, 0.0001); walk.keys = steps ? { w: 1 } : {}; for (let i = 0; i < steps; i++) moveAtlas(i * 33, 0.033);
+  drawAtlas(5000); return [walk.key, walk.depth, ...walk.pos.toArray().map(v => +v.toFixed(2)), walk.drawn, Object.values(loaded).map(l => l.data.n)]; };
 
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
